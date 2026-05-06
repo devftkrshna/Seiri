@@ -7,7 +7,7 @@ import db from '../db';
 import { QUOTES, DEFAULT_QUICK_LINKS } from '../constants';
 import { getRandomQuote, timeAgo } from '../helpers';
 import { useState, useEffect, useMemo } from 'react';
-import { getAllContents, getAllJobs, getAllProblems, getAllTasks } from '../services/db';
+import { getAllContents, getAllJobs, getAllProblems, getAllQuickLinks, getAllTasks } from '../services/db';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -25,8 +25,8 @@ export default function Dashboard() {
   const {data: problems} = useDBQuery(getAllProblems);
   const {data: jobs} = useDBQuery(getAllJobs);
   const {data: contents} = useDBQuery(getAllContents);
+  const {data: quickLinks, refetch: refetchQuickLinks} = useDBQuery(getAllQuickLinks);
 
-  const quickLinks = useLiveQuery(() => db.quickLinks.orderBy('order').toArray()) || [];
   const pomodoros = useLiveQuery(() => db.pomodoros.toArray()) || [];
   const todayPomodoros = useLiveQuery(() => {
     const today = new Date(); today.setHours(0,0,0,0);
@@ -56,6 +56,8 @@ export default function Dashboard() {
         for (let i = 0; i < DEFAULT_QUICK_LINKS.length; i++) {
           await db.quickLinks.add({ ...DEFAULT_QUICK_LINKS[i], order: i });
         }
+
+        refetchQuickLinks();
       }
     })();
   }, []);
@@ -80,9 +82,14 @@ export default function Dashboard() {
     if (!linkForm.name.trim() || !linkForm.url.trim()) return;
     if (editLinkId) {
       await db.quickLinks.update(editLinkId, { name: linkForm.name, url: linkForm.url, icon: linkForm.icon });
+
+      refetchQuickLinks();
+
       setEditLinkId(null);
     } else {
       await db.quickLinks.add({ ...linkForm, order: quickLinks.length });
+
+      refetchQuickLinks();
     }
     setLinkForm({ name: '', url: '', icon: '🔗' });
     setShowLinkForm(false);
@@ -137,6 +144,9 @@ export default function Dashboard() {
   const handleAddLink = async () => {
     if (!linkForm.name.trim() || !linkForm.url.trim()) return;
     await db.quickLinks.add({ ...linkForm, order: quickLinks.length });
+
+    refetchQuickLinks();
+
     setLinkForm({ name: '', url: '', icon: '🔗' });
     setShowLinkForm(false);
   };
@@ -315,7 +325,7 @@ export default function Dashboard() {
                 <button className="quick-launch-delete" style={{ right: 22 }} onClick={e => { e.preventDefault(); e.stopPropagation(); startEditLink(link); }}>
                   <Pencil size={9} />
                 </button>
-                <button className="quick-launch-delete" onClick={e => { e.preventDefault(); e.stopPropagation(); db.quickLinks.delete(link.id); }}>
+                <button className="quick-launch-delete" onClick={e => { e.preventDefault(); e.stopPropagation(); db.quickLinks.delete(link.id).then(() => refetchQuickLinks()); }}>
                   <Trash2 size={10} />
                 </button>
               </div>

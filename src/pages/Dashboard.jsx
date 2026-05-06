@@ -21,10 +21,10 @@ export default function Dashboard() {
   const [ghProfile, setGhProfile] = useState(null);
   const [lcData, setLcData] = useState(null);
 
-  const tasks = useDBQuery(getAllTasks);
-  const problems = useDBQuery(getAllProblems);
-  const jobs = useDBQuery(getAllJobs);
-  const contents = useDBQuery(getAllContents);
+  const {data: tasks} = useDBQuery(getAllTasks);
+  const {data: problems} = useDBQuery(getAllProblems);
+  const {data: jobs} = useDBQuery(getAllJobs);
+  const {data: contents} = useDBQuery(getAllContents);
 
   const quickLinks = useLiveQuery(() => db.quickLinks.orderBy('order').toArray()) || [];
   const pomodoros = useLiveQuery(() => db.pomodoros.toArray()) || [];

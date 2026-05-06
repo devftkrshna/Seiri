@@ -32,7 +32,7 @@ export default function ContentCurator() {
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
 
-  const contents = useDBQuery(getContentsCronologically);
+  const { data: contents, refetch: refetchContents } = useDBQuery(getContentsCronologically);
 
   const filtered = contents.filter(c => {
     if (typeFilter !== 'all' && c.type !== typeFilter) return false;
@@ -54,9 +54,14 @@ export default function ContentCurator() {
     const data = { ...form, tags };
     if (editId) {
       await db.contents.update(editId, { ...data, updatedAt: new Date().toISOString() });
+
+      refetchContents();
+
       setEditId(null);
     } else {
       await db.contents.add({ ...data, createdAt: new Date().toISOString() });
+
+      refetchContents();
     }
     setForm(defaultForm);
     setShowModal(false);
@@ -75,10 +80,11 @@ export default function ContentCurator() {
     setShowModal(true);
   };
 
-  const handleDelete = async (id) => { await db.contents.delete(id); };
+  const handleDelete = async (id) => { await db.contents.delete(id); refetchContents(); };
 
   const toggleFav = async (id, current) => {
     await db.contents.update(id, { isFavorite: !current });
+    refetchContents();
   };
 
   const getTypeInfo = (type) => CONTENT_TYPES.find(t => t.id === type) || CONTENT_TYPES[0];

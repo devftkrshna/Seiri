@@ -15,25 +15,32 @@ export default function JobTracker() {
   const [form, setForm] = useState(defaultForm);
   const [editId, setEditId] = useState(null);
 
-  const jobs = useDBQuery(getAllJobs);
+  const {data: jobs, refetch: refetchJobs} = useDBQuery(getAllJobs);
 
   const handleSave = async () => {
     if (!form.company.trim() || !form.role.trim()) return;
     const data = { ...form, appliedAt: form.appliedAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
+
     if (editId) {
       await db.jobs.update(editId, data);
+
+      refetchJobs();
+
       setEditId(null);
     } else {
       await db.jobs.add(data);
+
+      refetchJobs();
     }
     setForm(defaultForm);
     setShowModal(false);
   };
 
-  const handleDelete = async (id) => { await db.jobs.delete(id); };
+  const handleDelete = async (id) => { await db.jobs.delete(id); refetchJobs(); };
 
   const moveJob = async (id, newStatus) => {
     await db.jobs.update(id, { status: newStatus, updatedAt: new Date().toISOString() });
+    refetchJobs();
   };
 
   const editJob = (job) => {

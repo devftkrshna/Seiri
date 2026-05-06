@@ -5,3 +5,9 @@ export async function getContentsCronologically() {
 
   return contents || [];
 }
+
+export async function getAllTasks() {
+  const tasks = await db.tasks.toArray();
+
+  return tasks || [];
+}

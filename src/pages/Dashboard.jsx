@@ -6,6 +6,7 @@ import db from '../db';
 import { QUOTES, DEFAULT_QUICK_LINKS } from '../constants';
 import { getRandomQuote, timeAgo } from '../helpers';
 import { useState, useEffect, useMemo } from 'react';
+import { getAllTasks } from '../services/db';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -19,7 +20,8 @@ export default function Dashboard() {
   const [ghProfile, setGhProfile] = useState(null);
   const [lcData, setLcData] = useState(null);
 
-  const tasks = useLiveQuery(() => db.tasks.toArray()) || [];
+  const [tasks, setTasks] = useState([]);
+
   const problems = useLiveQuery(() => db.problems.toArray()) || [];
   const jobs = useLiveQuery(() => db.jobs.toArray()) || [];
   const contents = useLiveQuery(() => db.contents.toArray()) || [];
@@ -29,6 +31,15 @@ export default function Dashboard() {
     const today = new Date(); today.setHours(0,0,0,0);
     return db.pomodoros.where('completedAt').above(today.toISOString()).toArray();
   }) || [];
+
+  useEffect(() => {
+    const fetchTasks = async () => {
+      const data = await getAllTasks();
+      setTasks(data);
+    };
+
+    fetchTasks();
+  }, []);
   
   const todayPomodoroCount = todayPomodoros.length;
 

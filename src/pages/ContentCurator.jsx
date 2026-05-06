@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { getContentsCronologically } from '../services/db';
 import { Bookmark, Plus, Search, Star, Trash2, ExternalLink, Pencil } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import db from '../db';
 import { CONTENT_TYPES } from '../constants';
@@ -30,8 +31,16 @@ export default function ContentCurator() {
   const [editId, setEditId] = useState(null);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
+  const [contents, setContents] = useState([]);
 
-  const contents = useLiveQuery(() => db.contents.orderBy('createdAt').reverse().toArray()) || [];
+  useEffect(() => {
+    const fetchContents = async () => {
+      const data = await getContentsCronologically();
+      setContents(data);
+    };
+
+    fetchContents();
+  }, []);
 
   const filtered = contents.filter(c => {
     if (typeFilter !== 'all' && c.type !== typeFilter) return false;

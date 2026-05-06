@@ -1,3 +1,4 @@
+import { useDBQuery } from '../hooks/useDBQuery';
 import { getContentsCronologically } from '../services/db';
 import { Bookmark, Plus, Search, Star, Trash2, ExternalLink, Pencil } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -30,7 +31,8 @@ export default function ContentCurator() {
   const [editId, setEditId] = useState(null);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
-  const [contents, setContents] = useState([]);
+
+  const contents = useDBQuery(getContentsCronologically);
 
   useEffect(() => {
     const fetchContents = async () => {

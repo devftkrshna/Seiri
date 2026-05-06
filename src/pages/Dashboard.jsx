@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useDBQuery } from '../hooks/useDBQuery';
 import { LayoutDashboard, CheckCircle2, Timer, Code2, Briefcase, Bookmark, ListTodo, ExternalLink, Plus, ArrowRight, Trash2, Rocket, Github, Pencil, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -20,7 +21,7 @@ export default function Dashboard() {
   const [ghProfile, setGhProfile] = useState(null);
   const [lcData, setLcData] = useState(null);
 
-  const [tasks, setTasks] = useState([]);
+  const tasks = useDBQuery(getAllTasks);
 
   const problems = useLiveQuery(() => db.problems.toArray()) || [];
   const jobs = useLiveQuery(() => db.jobs.toArray()) || [];

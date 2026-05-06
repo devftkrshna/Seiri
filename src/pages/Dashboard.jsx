@@ -33,14 +33,6 @@ export default function Dashboard() {
     return db.pomodoros.where('completedAt').above(today.toISOString()).toArray();
   }) || [];
 
-  useEffect(() => {
-    const fetchTasks = async () => {
-      const data = await getAllTasks();
-      setTasks(data);
-    };
-
-    fetchTasks();
-  }, []);
   
   const todayPomodoroCount = todayPomodoros.length;
 

@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Briefcase, Plus, Trash2, ArrowRight, Building2 } from 'lucide-react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';

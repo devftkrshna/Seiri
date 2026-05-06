@@ -6,6 +6,8 @@ import db from '../db';
 import { JOB_STATUSES } from '../constants';
 import { formatDate } from '../helpers';
 import Modal from '../components/Modal';
+import { useDBQuery } from '../hooks/useDBQuery';
+import { getAllJobs } from '../services/db';
 
 const defaultForm = { company: '', role: '', url: '', salary: '', location: '', notes: '', status: 'saved' };
 
@@ -14,7 +16,7 @@ export default function JobTracker() {
   const [form, setForm] = useState(defaultForm);
   const [editId, setEditId] = useState(null);
 
-  const jobs = useLiveQuery(() => db.jobs.orderBy('appliedAt').reverse().toArray()) || [];
+  const jobs = useDBQuery(getAllJobs);
 
   const handleSave = async () => {
     if (!form.company.trim() || !form.role.trim()) return;

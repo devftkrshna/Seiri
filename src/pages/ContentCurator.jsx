@@ -34,15 +34,6 @@ export default function ContentCurator() {
 
   const contents = useDBQuery(getContentsCronologically);
 
-  useEffect(() => {
-    const fetchContents = async () => {
-      const data = await getContentsCronologically();
-      setContents(data);
-    };
-
-    fetchContents();
-  }, []);
-
   const filtered = contents.filter(c => {
     if (typeFilter !== 'all' && c.type !== typeFilter) return false;
     if (search) {

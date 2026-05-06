@@ -7,7 +7,7 @@ import db from '../db';
 import { QUOTES, DEFAULT_QUICK_LINKS } from '../constants';
 import { getRandomQuote, timeAgo } from '../helpers';
 import { useState, useEffect, useMemo } from 'react';
-import { getAllJobs, getAllProblems, getAllTasks } from '../services/db';
+import { getAllContents, getAllJobs, getAllProblems, getAllTasks } from '../services/db';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -24,8 +24,8 @@ export default function Dashboard() {
   const tasks = useDBQuery(getAllTasks);
   const problems = useDBQuery(getAllProblems);
   const jobs = useDBQuery(getAllJobs);
+  const contents = useDBQuery(getAllContents);
 
-  const contents = useLiveQuery(() => db.contents.toArray()) || [];
   const quickLinks = useLiveQuery(() => db.quickLinks.orderBy('order').toArray()) || [];
   const pomodoros = useLiveQuery(() => db.pomodoros.toArray()) || [];
   const todayPomodoros = useLiveQuery(() => {

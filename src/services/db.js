@@ -23,3 +23,9 @@ export async function getAllJobs() {
 
   return jobs || [];
 }
+
+export async function getAllContents() {
+  const contents = await db.contents.toArray();
+
+  return contents || [];
+}

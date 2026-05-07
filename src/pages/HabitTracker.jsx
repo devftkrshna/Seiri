@@ -2,9 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Target, Plus, Trash2, Flame, Check, Pencil, X, Calendar as CalendarIcon, RotateCcw } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import db from '../db';
 import { DEFAULT_HABITS } from '../constants';
-import { getHabitsBy } from '../services/db/dbHabits';
+import { createHabit, createHabitLog, deleteHabit, deleteHabitLogsByHabitId, getHabitLogs, getHabitsBy, getHabitsCount, updateHabit, updateHabitLog } from '../services/db/dbHabits';
 import { useDBQuery } from '../hooks/useDBQuery';
 
 const getToday = () => new Date().toISOString().split('T')[0];
@@ -29,10 +28,11 @@ export default function HabitTracker() {
   // Seed default habits on first load
   useEffect(() => {
     (async () => {
-      const count = await db.habits.count();
+      const count = await getHabitsCount();
+
       if (count === 0) {
         for (let i = 0; i < DEFAULT_HABITS.length; i++) {
-          await db.habits.add({ ...DEFAULT_HABITS[i], order: i });
+          await createHabit({ ...DEFAULT_HABITS[i], order: i });
         }
 
         refetchHabits();
@@ -79,9 +79,9 @@ export default function HabitTracker() {
   const toggleHabit = async (habitId) => {
     const existing = allLogs.find(l => l.habitId === habitId && l.date === selectedDate);
     if (existing) {
-      await db.habitLogs.update(existing.id, { completed: !existing.completed });
+      await updateHabitLog(existing.id, { completed: !existing.completed });
     } else {
-      await db.habitLogs.add({ habitId, date: selectedDate, completed: true });
+      await createHabitLog({ habitId, date: selectedDate, completed: true });
     }
 
     refetchLogs();
@@ -89,7 +89,7 @@ export default function HabitTracker() {
 
   const addHabit = async () => {
     if (!newHabit.name.trim()) return;
-    await db.habits.add({ name: newHabit.name, icon: newHabit.icon, category: 'custom', order: habits.length });
+    await createHabit({ name: newHabit.name, icon: newHabit.icon, category: 'custom', order: habits.length });
 
     refetchHabits();
 
@@ -104,7 +104,7 @@ export default function HabitTracker() {
 
   const saveEdit = async () => {
     if (!newHabit.name.trim() || !editingId) return;
-    await db.habits.update(editingId, { name: newHabit.name, icon: newHabit.icon });
+    await updateHabit(editingId, { name: newHabit.name, icon: newHabit.icon });
 
     refetchHabits();
 
@@ -117,9 +117,9 @@ export default function HabitTracker() {
     setNewHabit({ name: '', icon: '✅' });
   };
 
-  const deleteHabit = async (id) => {
-    await db.habits.delete(id);
-    await db.habitLogs.where('habitId').equals(id).delete();
+  const handleDeleteHabit = async (id) => {
+    await deleteHabit(id);
+    await deleteHabitLogsByHabitId(id);
 
     if (editingId === id) cancelEdit();
 
@@ -213,7 +213,7 @@ export default function HabitTracker() {
                         )}
                       </div>
                       <button className="btn btn-ghost btn-icon" onClick={() => startEdit(habit)} title="Edit"><Pencil size={14} /></button>
-                      <button className="btn btn-ghost btn-icon" onClick={() => deleteHabit(habit.id)}><Trash2 size={14} /></button>
+                      <button className="btn btn-ghost btn-icon" onClick={() => handleDeleteHabit(habit.id)}><Trash2 size={14} /></button>
                     </>
                   )}
                 </motion.div>

@@ -1,9 +1,8 @@
 import { useDBQuery } from '../hooks/useDBQuery';
-import { getContentsCronologically } from '../services/db/dbContents';
+import { createContent, deleteContent, getContentsCronologically, updateContent } from '../services/db/dbContents';
 import { Bookmark, Plus, Search, Star, Trash2, ExternalLink, Pencil } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import db from '../db';
 import { CONTENT_TYPES } from '../constants';
 import { formatDate } from '../helpers';
 import Modal from '../components/Modal';
@@ -53,13 +52,13 @@ export default function ContentCurator() {
     const tags = typeof form.tags === 'string' ? form.tags.split(',').map(t => t.trim()).filter(Boolean) : (form.tags || []);
     const data = { ...form, tags };
     if (editId) {
-      await db.contents.update(editId, { ...data, updatedAt: new Date().toISOString() });
+      await updateContent(editId, { ...data, updatedAt: new Date().toISOString() });
 
       refetchContents();
 
       setEditId(null);
     } else {
-      await db.contents.add({ ...data, createdAt: new Date().toISOString() });
+      await createContent({ ...data, createdAt: new Date().toISOString() });
 
       refetchContents();
     }
@@ -80,10 +79,10 @@ export default function ContentCurator() {
     setShowModal(true);
   };
 
-  const handleDelete = async (id) => { await db.contents.delete(id); refetchContents(); };
+  const handleDelete = async (id) => { await deleteContent(id); refetchContents(); };
 
   const toggleFav = async (id, current) => {
-    await db.contents.update(id, { isFavorite: !current });
+    await updateContent(id, { isFavorite: !current });
     refetchContents();
   };
 

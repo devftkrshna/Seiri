@@ -4,6 +4,8 @@ import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import db from '../db';
 import { DEFAULT_HABITS } from '../constants';
+import { getHabitsBy } from '../services/db/dbHabits';
+import { useDBQuery } from '../hooks/useDBQuery';
 
 const getToday = () => new Date().toISOString().split('T')[0];
 const getDayLabel = (offset) => {
@@ -20,8 +22,9 @@ export default function HabitTracker() {
   const [editingId, setEditingId] = useState(null);
   const [newHabit, setNewHabit] = useState({ name: '', icon: '✅' });
 
-  const habits = useLiveQuery(() => db.habits.orderBy('order').toArray()) || [];
-  const allLogs = useLiveQuery(() => db.habitLogs.toArray()) || [];
+  const {data: habits, refetch: refetchHabits} = useDBQuery(() => getHabitsBy('order'));
+  const {data: allLogs, refetch: refetchLogs} = useDBQuery(getHabitLogs);
+
 
   // Seed default habits on first load
   useEffect(() => {
@@ -31,6 +34,8 @@ export default function HabitTracker() {
         for (let i = 0; i < DEFAULT_HABITS.length; i++) {
           await db.habits.add({ ...DEFAULT_HABITS[i], order: i });
         }
+
+        refetchHabits();
       }
     })();
   }, []);
@@ -78,11 +83,16 @@ export default function HabitTracker() {
     } else {
       await db.habitLogs.add({ habitId, date: selectedDate, completed: true });
     }
+
+    refetchLogs();
   };
 
   const addHabit = async () => {
     if (!newHabit.name.trim()) return;
     await db.habits.add({ name: newHabit.name, icon: newHabit.icon, category: 'custom', order: habits.length });
+
+    refetchHabits();
+
     setNewHabit({ name: '', icon: '✅' });
     setShowAddForm(false);
   };
@@ -95,6 +105,9 @@ export default function HabitTracker() {
   const saveEdit = async () => {
     if (!newHabit.name.trim() || !editingId) return;
     await db.habits.update(editingId, { name: newHabit.name, icon: newHabit.icon });
+
+    refetchHabits();
+
     setEditingId(null);
     setNewHabit({ name: '', icon: '✅' });
   };
@@ -107,7 +120,11 @@ export default function HabitTracker() {
   const deleteHabit = async (id) => {
     await db.habits.delete(id);
     await db.habitLogs.where('habitId').equals(id).delete();
+
     if (editingId === id) cancelEdit();
+
+    refetchHabits();
+    refetchLogs();
   };
 
   return (

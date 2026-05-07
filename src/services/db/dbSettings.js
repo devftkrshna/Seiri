@@ -6,3 +6,7 @@ export async function getSetting(key) {
 
   return setting ? setting : null;
 }
+
+export async function setSetting(key, value) {
+  await db.settings.put({ key, value });
+}

@@ -6,3 +6,9 @@ export async function getAllQuickLinks(orderBy = 'order') {
 
   return quickLinks || [];
 }
+
+export async function getQuickLinksCount() {
+  const count = await db.quickLinks.count();
+
+  return count || 0;
+}

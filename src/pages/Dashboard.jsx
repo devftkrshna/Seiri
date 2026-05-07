@@ -8,7 +8,7 @@ import { QUOTES, DEFAULT_QUICK_LINKS } from '../constants';
 import { getRandomQuote, timeAgo } from '../helpers';
 import { useState, useEffect, useMemo } from 'react';
 import { getAllPomodoros, getTodayPomodoros } from '../services/db/dbPomodoros';
-import { getAllQuickLinks } from '../services/db/dbQuickLinks';
+import { getAllQuickLinks, getQuickLinksCount } from '../services/db/dbQuickLinks';
 import { getAllJobs } from '../services/db/dbJobs';
 import { getAllProblems } from '../services/db/dbProblems';
 import { getAllTasks } from '../services/db/dbTasks';
@@ -35,8 +35,6 @@ export default function Dashboard() {
   const {data: pomodoros} = useDBQuery(getAllPomodoros);
   const {data: todayPomodoros} = useDBQuery(getTodayPomodoros);
 
-
-  
   const todayPomodoroCount = todayPomodoros.length;
 
   // Load cached GitHub/LeetCode data
@@ -45,7 +43,6 @@ export default function Dashboard() {
       const ghC = await getSetting('github_contributions');
       const ghP = await getSetting('github_data');
       const lc = await getSetting('leetcode_data');
-
 
       if (ghC?.value) setGhContribs(ghC.value);
       if (ghP?.value) setGhProfile(ghP.value);
@@ -56,7 +53,8 @@ export default function Dashboard() {
   // Seed default quick links on first load
   useEffect(() => {
     (async () => {
-      const count = await db.quickLinks.count();
+      const count = await getQuickLinksCount();
+
       if (count === 0) {
         for (let i = 0; i < DEFAULT_QUICK_LINKS.length; i++) {
           await db.quickLinks.add({ ...DEFAULT_QUICK_LINKS[i], order: i });

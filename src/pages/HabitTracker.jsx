@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Target, Plus, Trash2, Flame, Check, Pencil, X, Calendar as CalendarIcon, RotateCcw } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';

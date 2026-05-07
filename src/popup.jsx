@@ -1,7 +1,8 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Link2, LayoutDashboard, Briefcase } from 'lucide-react';
-import db from './db';
+import { createContent } from './services/db/dbContents';
+import { createJob } from './services/db/dbJobs';
 
 function Popup() {
   const handleOpenDashboard = () => {
@@ -19,7 +20,7 @@ function Popup() {
         if (u.includes('twitter.com') || u.includes('x.com')) type = 'tweet';
         if (u.match(/\.(jpeg|jpg|gif|png|svg|webp)(\?.*)?$/i) || u.includes('instagram.com/post') || u.includes('unsplash.com') || u.includes('pinterest.com')) type = 'image';
 
-        await db.contents.add({
+        await createContent({
           title: tab.title,
           url: tab.url,
           type: type,
@@ -66,7 +67,7 @@ function Popup() {
           }
         }
 
-        await db.jobs.add({
+        await createJob({
           company: company,
           role: role,
           status: 'saved',

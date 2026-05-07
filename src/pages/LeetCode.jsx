@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Code2, Plus, Trash2, Trophy, Search, RotateCcw, Pencil, RefreshCw } from 'lucide-react';
 import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
@@ -10,6 +9,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { getSetting } from '../services/db/dbSettings';
 import { useDBQuery } from '../hooks/useDBQuery';
 import { getProblemsOrderedByRecentlySolved } from '../services/db/dbProblems';
+import { getAllContestsOrderedByMoreRecent } from '../services/db/dbContests';
 
 const defaultProblem = { number: '', title: '', difficulty: 'Easy', topics: [], status: 'solved', notes: '', timeTaken: '', revisionCount: 0 };
 const defaultContest = { name: '', rank: '', solved: '', ratingChange: '', date: '' };
@@ -26,7 +26,7 @@ export default function LeetCode() {
   const [tab, setTab] = useState('problems');
 
   const {data: problems, refetch: refetchProblems} = useDBQuery(getProblemsOrderedByRecentlySolved)
-  const contests = useLiveQuery(() => db.contests.orderBy('date').reverse().toArray()) || [];
+  const {data: contests, refetch: refetchContests} = useDBQuery(getAllContestsOrderedByMoreRecent)
 
   // Auto-sync: load LeetCode solved count from profile
   const [lcSyncInfo, setLcSyncInfo] = useState(null);
@@ -101,6 +101,9 @@ export default function LeetCode() {
   const handleSaveContest = async () => {
     if (!contestForm.name.trim()) return;
     await db.contests.add({ ...contestForm, rank: Number(contestForm.rank) || 0, solved: Number(contestForm.solved) || 0, ratingChange: Number(contestForm.ratingChange) || 0, date: contestForm.date || new Date().toISOString() });
+
+    refetchContests();
+
     setContestForm(defaultContest);
     setShowContestModal(false);
   };
@@ -225,7 +228,7 @@ export default function LeetCode() {
                     <td className="text-mono">{c.solved}</td>
                     <td style={{ color: c.ratingChange >= 0 ? 'var(--emerald)' : 'var(--rose)', fontWeight: 600 }}>{c.ratingChange >= 0 ? '+' : ''}{c.ratingChange}</td>
                     <td style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>{formatDate(c.date)}</td>
-                    <td><button className="btn btn-ghost btn-icon" onClick={() => db.contests.delete(c.id)}><Trash2 size={14} /></button></td>
+                    <td><button className="btn btn-ghost btn-icon" onClick={() => db.contests.delete(c.id).then(() => refetchContests())}><Trash2 size={14} /></button></td>
                   </tr>
                 ))}</tbody>
               </table>

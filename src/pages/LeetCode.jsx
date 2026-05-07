@@ -1,12 +1,14 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Code2, Plus, Trash2, Trophy, Search, RotateCcw, Pencil, RefreshCw } from 'lucide-react';
 import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import db from '../db';
 import { LEETCODE_DIFFICULTIES, LEETCODE_TOPICS } from '../constants';
 import { formatDate } from '../helpers';
 import Modal from '../components/Modal';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { getSetting } from '../services/db/dbSettings';
+import { useDBQuery } from '../hooks/useDBQuery';
+import { createProblem, deleteProblem, getProblemsOrderedByRecentlySolved, updateProblem } from '../services/db/dbProblems';
+import { createContest, deleteContest, getAllContestsOrderedByMoreRecent } from '../services/db/dbContests';
 
 const defaultProblem = { number: '', title: '', difficulty: 'Easy', topics: [], status: 'solved', notes: '', timeTaken: '', revisionCount: 0 };
 const defaultContest = { name: '', rank: '', solved: '', ratingChange: '', date: '' };
@@ -22,14 +24,15 @@ export default function LeetCode() {
   const [diffFilter, setDiffFilter] = useState('all');
   const [tab, setTab] = useState('problems');
 
-  const problems = useLiveQuery(() => db.problems.orderBy('solvedAt').reverse().toArray()) || [];
-  const contests = useLiveQuery(() => db.contests.orderBy('date').reverse().toArray()) || [];
+  const {data: problems, refetch: refetchProblems} = useDBQuery(getProblemsOrderedByRecentlySolved)
+  const {data: contests, refetch: refetchContests} = useDBQuery(getAllContestsOrderedByMoreRecent)
 
   // Auto-sync: load LeetCode solved count from profile
   const [lcSyncInfo, setLcSyncInfo] = useState(null);
   useEffect(() => {
     (async () => {
-      const lcData = await db.settings.get('leetcode_data');
+      const lcData = await getSetting('leetcode_data');
+
       if (lcData?.value) setLcSyncInfo(lcData.value);
     })();
   }, []);
@@ -60,11 +63,14 @@ export default function LeetCode() {
     if (!form.title.trim()) return;
     const data = { ...form, number: Number(form.number) || 0, topics: form.topics, revisionCount: Number(form.revisionCount) || 0 };
     if (editId) {
-      await db.problems.update(editId, data);
+      await updateProblem(editId, data);
       setEditId(null);
     } else {
-      await db.problems.add({ ...data, solvedAt: new Date().toISOString(), createdAt: new Date().toISOString() });
+      await createProblem({ ...data, solvedAt: new Date().toISOString(), createdAt: new Date().toISOString() });
     }
+
+    refetchProblems();
+
     setForm(defaultProblem);
     setShowProblemModal(false);
   };
@@ -86,12 +92,17 @@ export default function LeetCode() {
 
   const handleRevise = async (p) => {
     const newCount = (p.revisionCount || 0) + 1;
-    await db.problems.update(p.id, { revisionCount: newCount, lastRevised: new Date().toISOString() });
+    await updateProblem(p.id, { revisionCount: newCount, lastRevised: new Date().toISOString() });
+
+    refetchProblems();
   };
 
   const handleSaveContest = async () => {
     if (!contestForm.name.trim()) return;
-    await db.contests.add({ ...contestForm, rank: Number(contestForm.rank) || 0, solved: Number(contestForm.solved) || 0, ratingChange: Number(contestForm.ratingChange) || 0, date: contestForm.date || new Date().toISOString() });
+    await createContest({ ...contestForm, rank: Number(contestForm.rank) || 0, solved: Number(contestForm.solved) || 0, ratingChange: Number(contestForm.ratingChange) || 0, date: contestForm.date || new Date().toISOString() });
+
+    refetchContests();
+
     setContestForm(defaultContest);
     setShowContestModal(false);
   };
@@ -185,7 +196,7 @@ export default function LeetCode() {
                       <td>
                         <div className="flex gap-xs">
                           <button className="btn btn-ghost btn-icon" onClick={() => handleEditProblem(p)} title="Edit"><Pencil size={13} /></button>
-                          <button className="btn btn-ghost btn-icon" onClick={() => db.problems.delete(p.id)}><Trash2 size={14} /></button>
+                          <button className="btn btn-ghost btn-icon" onClick={() => deleteProblem(p.id).then(() => refetchProblems())}><Trash2 size={14} /></button>
                         </div>
                       </td>
                     </tr>
@@ -216,7 +227,7 @@ export default function LeetCode() {
                     <td className="text-mono">{c.solved}</td>
                     <td style={{ color: c.ratingChange >= 0 ? 'var(--emerald)' : 'var(--rose)', fontWeight: 600 }}>{c.ratingChange >= 0 ? '+' : ''}{c.ratingChange}</td>
                     <td style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>{formatDate(c.date)}</td>
-                    <td><button className="btn btn-ghost btn-icon" onClick={() => db.contests.delete(c.id)}><Trash2 size={14} /></button></td>
+                    <td><button className="btn btn-ghost btn-icon" onClick={() => deleteContest(c.id).then(() => refetchContests())}><Trash2 size={14} /></button></td>
                   </tr>
                 ))}</tbody>
               </table>
@@ -267,7 +278,7 @@ export default function LeetCode() {
       <Modal isOpen={showProblemModal} onClose={closeModal} title={editId ? 'Edit Problem' : 'Log Problem'}
         footer={
           <div className="flex items-center justify-between w-full">
-            {editId && <button className="btn btn-danger btn-sm" onClick={() => { db.problems.delete(editId); closeModal(); }}><Trash2 size={14} /> Delete</button>}
+            {editId && <button className="btn btn-danger btn-sm" onClick={() => { deleteProblem(editId).then(() => refetchProblems()); closeModal(); }}><Trash2 size={14} /> Delete</button>}
             <div className="flex gap-sm" style={{ marginLeft: 'auto' }}>
               <button className="btn btn-secondary" onClick={closeModal}>Cancel</button>
               <button className="btn btn-primary" onClick={handleSaveProblem}>{editId ? 'Update' : 'Save'}</button>

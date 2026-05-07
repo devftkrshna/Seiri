@@ -1,11 +1,17 @@
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useDBQuery } from '../hooks/useDBQuery';
 import { LayoutDashboard, CheckCircle2, Timer, Code2, Briefcase, Bookmark, ListTodo, ExternalLink, Plus, ArrowRight, Trash2, Rocket, Github, Pencil, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import db from '../db';
 import { QUOTES, DEFAULT_QUICK_LINKS } from '../constants';
 import { getRandomQuote, timeAgo } from '../helpers';
 import { useState, useEffect, useMemo } from 'react';
+import { getAllPomodoros, getTodayPomodoros } from '../services/db/dbPomodoros';
+import { createQuickLink, deleteQuickLink, getAllQuickLinks, getQuickLinksCount, updateQuickLink } from '../services/db/dbQuickLinks';
+import { getAllJobs } from '../services/db/dbJobs';
+import { getAllProblems } from '../services/db/dbProblems';
+import { getAllTasks } from '../services/db/dbTasks';
+import { getAllContents } from '../services/db/dbContents';
+import { getSetting } from '../services/db/dbSettings';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -19,25 +25,23 @@ export default function Dashboard() {
   const [ghProfile, setGhProfile] = useState(null);
   const [lcData, setLcData] = useState(null);
 
-  const tasks = useLiveQuery(() => db.tasks.toArray()) || [];
-  const problems = useLiveQuery(() => db.problems.toArray()) || [];
-  const jobs = useLiveQuery(() => db.jobs.toArray()) || [];
-  const contents = useLiveQuery(() => db.contents.toArray()) || [];
-  const quickLinks = useLiveQuery(() => db.quickLinks.orderBy('order').toArray()) || [];
-  const pomodoros = useLiveQuery(() => db.pomodoros.toArray()) || [];
-  const todayPomodoros = useLiveQuery(() => {
-    const today = new Date(); today.setHours(0,0,0,0);
-    return db.pomodoros.where('completedAt').above(today.toISOString()).toArray();
-  }) || [];
-  
+  const {data: tasks} = useDBQuery(getAllTasks);
+  const {data: problems} = useDBQuery(getAllProblems);
+  const {data: jobs} = useDBQuery(getAllJobs);
+  const {data: contents} = useDBQuery(getAllContents);
+  const {data: quickLinks, refetch: refetchQuickLinks} = useDBQuery(getAllQuickLinks);
+  const {data: pomodoros} = useDBQuery(getAllPomodoros);
+  const {data: todayPomodoros} = useDBQuery(getTodayPomodoros);
+
   const todayPomodoroCount = todayPomodoros.length;
 
   // Load cached GitHub/LeetCode data
   useEffect(() => {
     (async () => {
-      const ghC = await db.settings.get('github_contributions');
-      const ghP = await db.settings.get('github_data');
-      const lc = await db.settings.get('leetcode_data');
+      const ghC = await getSetting('github_contributions');
+      const ghP = await getSetting('github_data');
+      const lc = await getSetting('leetcode_data');
+
       if (ghC?.value) setGhContribs(ghC.value);
       if (ghP?.value) setGhProfile(ghP.value);
       if (lc?.value) setLcData(lc.value);
@@ -47,11 +51,14 @@ export default function Dashboard() {
   // Seed default quick links on first load
   useEffect(() => {
     (async () => {
-      const count = await db.quickLinks.count();
+      const count = await getQuickLinksCount();
+
       if (count === 0) {
         for (let i = 0; i < DEFAULT_QUICK_LINKS.length; i++) {
-          await db.quickLinks.add({ ...DEFAULT_QUICK_LINKS[i], order: i });
+          await createQuickLink({ ...DEFAULT_QUICK_LINKS[i], order: i });
         }
+
+        refetchQuickLinks();
       }
     })();
   }, []);
@@ -75,10 +82,15 @@ export default function Dashboard() {
   const handleSaveLink = async () => {
     if (!linkForm.name.trim() || !linkForm.url.trim()) return;
     if (editLinkId) {
-      await db.quickLinks.update(editLinkId, { name: linkForm.name, url: linkForm.url, icon: linkForm.icon });
+      await updateQuickLink(editLinkId, { name: linkForm.name, url: linkForm.url, icon: linkForm.icon });
+
+      refetchQuickLinks();
+
       setEditLinkId(null);
     } else {
-      await db.quickLinks.add({ ...linkForm, order: quickLinks.length });
+      await createQuickLink({ ...linkForm, order: quickLinks.length });
+
+      refetchQuickLinks();
     }
     setLinkForm({ name: '', url: '', icon: '🔗' });
     setShowLinkForm(false);
@@ -132,7 +144,10 @@ export default function Dashboard() {
 
   const handleAddLink = async () => {
     if (!linkForm.name.trim() || !linkForm.url.trim()) return;
-    await db.quickLinks.add({ ...linkForm, order: quickLinks.length });
+    await createQuickLink({ ...linkForm, order: quickLinks.length });
+
+    refetchQuickLinks();
+
     setLinkForm({ name: '', url: '', icon: '🔗' });
     setShowLinkForm(false);
   };
@@ -311,7 +326,7 @@ export default function Dashboard() {
                 <button className="quick-launch-delete" style={{ right: 22 }} onClick={e => { e.preventDefault(); e.stopPropagation(); startEditLink(link); }}>
                   <Pencil size={9} />
                 </button>
-                <button className="quick-launch-delete" onClick={e => { e.preventDefault(); e.stopPropagation(); db.quickLinks.delete(link.id); }}>
+                <button className="quick-launch-delete" onClick={e => { e.preventDefault(); e.stopPropagation(); deleteQuickLink(link.id).then(() => refetchQuickLinks()); }}>
                   <Trash2 size={10} />
                 </button>
               </div>

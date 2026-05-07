@@ -1,11 +1,11 @@
 import { Timer, Play, Pause, RotateCcw, SkipForward, Square, Settings } from 'lucide-react';
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { format, subDays, startOfDay, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay } from 'date-fns';
-import db from '../db';
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay } from 'date-fns';
 import { formatTimer } from '../helpers';
+import { useDBQuery } from '../hooks/useDBQuery';
+import { createPomodoro, getPomodorosFromLastNDays } from '../services/db/dbPomodoros';
 
 export default function Pomodoro() {
   const [settings, setSettings] = useState(() => {
@@ -42,10 +42,7 @@ export default function Pomodoro() {
   const circumference = 2 * Math.PI * 140;
   const dashOffset = circumference * (1 - progress);
 
-  const recentPomodoros = useLiveQuery(() => {
-    const sixtyDaysAgo = subDays(startOfDay(new Date()), 60);
-    return db.pomodoros.where('completedAt').above(sixtyDaysAgo.toISOString()).toArray();
-  }) || [];
+  const {data: recentPomodoros, refetch: refetchRecentPomodoros} = useDBQuery(() => getPomodorosFromLastNDays(60));
 
   const [selectedDate, setSelectedDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
   const todayStr = format(new Date(), 'yyyy-MM-dd');
@@ -103,13 +100,16 @@ export default function Pomodoro() {
 
     if (mode.id === 'work' && elapsedSeconds > 0) {
       const elapsedMinutes = Math.max(1, Math.round(elapsedSeconds / 60));
-      await db.pomodoros.add({ 
+      await createPomodoro({ 
         duration: elapsedMinutes, 
         type: mode.id, 
         taskTitle: finalTaskTitle,
         tags: parsedTags,
         completedAt: new Date().toISOString() 
       });
+
+      refetchRecentPomodoros();
+
       if (!isStop) setSessionsCompleted(s => s + 1);
     }
 

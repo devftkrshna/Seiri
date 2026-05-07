@@ -1,9 +1,9 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Target, Plus, Trash2, Flame, Check, Pencil, X, Calendar as CalendarIcon, RotateCcw } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import db from '../db';
 import { DEFAULT_HABITS } from '../constants';
+import { createHabit, createHabitLog, deleteHabit, deleteHabitLogsByHabitId, getHabitLogs, getHabitsBy, getHabitsCount, updateHabit, updateHabitLog } from '../services/db/dbHabits';
+import { useDBQuery } from '../hooks/useDBQuery';
 
 const getToday = () => new Date().toISOString().split('T')[0];
 const getDayLabel = (offset) => {
@@ -20,17 +20,21 @@ export default function HabitTracker() {
   const [editingId, setEditingId] = useState(null);
   const [newHabit, setNewHabit] = useState({ name: '', icon: '✅' });
 
-  const habits = useLiveQuery(() => db.habits.orderBy('order').toArray()) || [];
-  const allLogs = useLiveQuery(() => db.habitLogs.toArray()) || [];
+  const {data: habits, refetch: refetchHabits} = useDBQuery(() => getHabitsBy('order'));
+  const {data: allLogs, refetch: refetchLogs} = useDBQuery(getHabitLogs);
+
 
   // Seed default habits on first load
   useEffect(() => {
     (async () => {
-      const count = await db.habits.count();
+      const count = await getHabitsCount();
+
       if (count === 0) {
         for (let i = 0; i < DEFAULT_HABITS.length; i++) {
-          await db.habits.add({ ...DEFAULT_HABITS[i], order: i });
+          await createHabit({ ...DEFAULT_HABITS[i], order: i });
         }
+
+        refetchHabits();
       }
     })();
   }, []);
@@ -74,15 +78,20 @@ export default function HabitTracker() {
   const toggleHabit = async (habitId) => {
     const existing = allLogs.find(l => l.habitId === habitId && l.date === selectedDate);
     if (existing) {
-      await db.habitLogs.update(existing.id, { completed: !existing.completed });
+      await updateHabitLog(existing.id, { completed: !existing.completed });
     } else {
-      await db.habitLogs.add({ habitId, date: selectedDate, completed: true });
+      await createHabitLog({ habitId, date: selectedDate, completed: true });
     }
+
+    refetchLogs();
   };
 
   const addHabit = async () => {
     if (!newHabit.name.trim()) return;
-    await db.habits.add({ name: newHabit.name, icon: newHabit.icon, category: 'custom', order: habits.length });
+    await createHabit({ name: newHabit.name, icon: newHabit.icon, category: 'custom', order: habits.length });
+
+    refetchHabits();
+
     setNewHabit({ name: '', icon: '✅' });
     setShowAddForm(false);
   };
@@ -94,7 +103,10 @@ export default function HabitTracker() {
 
   const saveEdit = async () => {
     if (!newHabit.name.trim() || !editingId) return;
-    await db.habits.update(editingId, { name: newHabit.name, icon: newHabit.icon });
+    await updateHabit(editingId, { name: newHabit.name, icon: newHabit.icon });
+
+    refetchHabits();
+
     setEditingId(null);
     setNewHabit({ name: '', icon: '✅' });
   };
@@ -104,10 +116,14 @@ export default function HabitTracker() {
     setNewHabit({ name: '', icon: '✅' });
   };
 
-  const deleteHabit = async (id) => {
-    await db.habits.delete(id);
-    await db.habitLogs.where('habitId').equals(id).delete();
+  const handleDeleteHabit = async (id) => {
+    await deleteHabit(id);
+    await deleteHabitLogsByHabitId(id);
+
     if (editingId === id) cancelEdit();
+
+    refetchHabits();
+    refetchLogs();
   };
 
   return (
@@ -196,7 +212,7 @@ export default function HabitTracker() {
                         )}
                       </div>
                       <button className="btn btn-ghost btn-icon" onClick={() => startEdit(habit)} title="Edit"><Pencil size={14} /></button>
-                      <button className="btn btn-ghost btn-icon" onClick={() => deleteHabit(habit.id)}><Trash2 size={14} /></button>
+                      <button className="btn btn-ghost btn-icon" onClick={() => handleDeleteHabit(habit.id)}><Trash2 size={14} /></button>
                     </>
                   )}
                 </motion.div>

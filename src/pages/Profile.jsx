@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { User, Github, Code2, RefreshCw, ExternalLink, Trophy, Check, AlertCircle, Loader2, Key } from 'lucide-react';
-import db from '../db';
 import { fetchGitHubProfile, fetchGitHubContributions, fetchLeetCodeProfile, fetchLeetCodeContest, fetchAuthenticatedGitHubUser } from '../utils/api';
+import { getSetting, setSetting } from '../services/db/dbSettings';
 
 export default function Profile() {
   const [githubUser, setGithubUser] = useState('');
@@ -22,15 +22,15 @@ export default function Profile() {
   // Load saved settings on mount
   useEffect(() => {
     (async () => {
-      const ghUser = await db.settings.get('github_username');
-      const lcUser = await db.settings.get('leetcode_username');
-      const ghData = await db.settings.get('github_data');
-      const ghContrib = await db.settings.get('github_contributions');
-      const lcData = await db.settings.get('leetcode_data');
-      const lcContest = await db.settings.get('leetcode_contest');
+      const ghUser = await getSetting('github_username');
+      const lcUser = await getSetting('leetcode_username');
+      const ghData = await getSetting('github_data');
+      const ghContrib = await getSetting('github_contributions');
+      const lcData = await getSetting('leetcode_data');
+      const lcContest = await getSetting('leetcode_contest');
       
-      const ghAuthMethod = await db.settings.get('github_auth_method');
-      const ghToken = await db.settings.get('github_token');
+      const ghAuthMethod = await getSetting('github_auth_method');
+      const ghToken = await getSetting('github_token');
       
       if (ghUser?.value) setGithubUser(ghUser.value);
       if (lcUser?.value) setLeetcodeUser(lcUser.value);
@@ -64,12 +64,14 @@ export default function Profile() {
     
     setGithubData(profile);
     setGithubContribs(contribs);
-    await db.settings.put({ key: 'github_auth_method', value: method });
-    await db.settings.put({ key: 'github_username', value: usernameToUse });
-    if (token) await db.settings.put({ key: 'github_token', value: token });
-    await db.settings.put({ key: 'github_data', value: profile });
-    await db.settings.put({ key: 'github_contributions', value: contribs });
-    await db.settings.put({ key: 'github_last_fetched', value: new Date().toISOString() });
+
+    await setSetting('github_auth_method', method);
+    await setSetting('github_username', usernameToUse);
+    if (token) await setSetting('github_token', token);
+    await setSetting('github_data', profile);
+    await setSetting('github_contributions', contribs);
+    await setSetting('github_last_fetched', new Date().toISOString());
+
     setSaved(s => ({ ...s, github: true }));
     setTimeout(() => setSaved(s => ({ ...s, github: false })), 2000);
   };
@@ -96,10 +98,12 @@ export default function Profile() {
       ]);
       setLeetcodeData(profile);
       setLeetcodeContest(contest);
-      await db.settings.put({ key: 'leetcode_username', value: leetcodeUser.trim() });
-      await db.settings.put({ key: 'leetcode_data', value: profile });
-      await db.settings.put({ key: 'leetcode_contest', value: contest });
-      await db.settings.put({ key: 'leetcode_last_fetched', value: new Date().toISOString() });
+
+      await setSetting('leetcode_username', leetcodeUser.trim());
+      await setSetting('leetcode_data', profile);
+      await setSetting('leetcode_contest', contest);
+      await setSetting('leetcode_last_fetched', new Date().toISOString());
+
       setSaved(s => ({ ...s, leetcode: true }));
       setTimeout(() => setSaved(s => ({ ...s, leetcode: false })), 2000);
     } catch (err) {

@@ -1,11 +1,11 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Briefcase, Plus, Trash2, ArrowRight, Building2 } from 'lucide-react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import db from '../db';
 import { JOB_STATUSES } from '../constants';
 import { formatDate } from '../helpers';
 import Modal from '../components/Modal';
+import { useDBQuery } from '../hooks/useDBQuery';
+import { createJob, deleteJob, getAllJobs, updateJob } from '../services/db/dbJobs';
 
 const defaultForm = { company: '', role: '', url: '', salary: '', location: '', notes: '', status: 'saved' };
 
@@ -14,25 +14,32 @@ export default function JobTracker() {
   const [form, setForm] = useState(defaultForm);
   const [editId, setEditId] = useState(null);
 
-  const jobs = useLiveQuery(() => db.jobs.orderBy('appliedAt').reverse().toArray()) || [];
+  const {data: jobs, refetch: refetchJobs} = useDBQuery(getAllJobs);
 
   const handleSave = async () => {
     if (!form.company.trim() || !form.role.trim()) return;
     const data = { ...form, appliedAt: form.appliedAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
+
     if (editId) {
-      await db.jobs.update(editId, data);
+      await updateJob(editId, data);
+
+      refetchJobs();
+
       setEditId(null);
     } else {
-      await db.jobs.add(data);
+      await createJob(data);
+
+      refetchJobs();
     }
     setForm(defaultForm);
     setShowModal(false);
   };
 
-  const handleDelete = async (id) => { await db.jobs.delete(id); };
+  const handleDelete = async (id) => { await deleteJob(id); refetchJobs(); };
 
   const moveJob = async (id, newStatus) => {
-    await db.jobs.update(id, { status: newStatus, updatedAt: new Date().toISOString() });
+    await updateJob(id, { status: newStatus, updatedAt: new Date().toISOString() });
+    refetchJobs();
   };
 
   const editJob = (job) => {

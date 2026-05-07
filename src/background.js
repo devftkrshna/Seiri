@@ -15,7 +15,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       console.log("[DevDash Background] Successfully logged job ID:", id);
       
       // Notify the active popup/tab if DevDash is open so it can show a notification or update purely if we used a listener
-      // Dexie's useLiveQuery handles re-rendering automatically if the New Tab page is already open!
       
       sendResponse({ success: true, id });
     }).catch(err => {

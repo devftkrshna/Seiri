@@ -7,7 +7,7 @@ import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay 
 import db from '../db';
 import { formatTimer } from '../helpers';
 import { useDBQuery } from '../hooks/useDBQuery';
-import { getPomodorosFromLastNDays } from '../services/db';
+import { getPomodorosFromLastNDays } from '../services/db/dbPomodoros';
 
 export default function Pomodoro() {
   const [settings, setSettings] = useState(() => {

@@ -7,7 +7,12 @@ import db from '../db';
 import { QUOTES, DEFAULT_QUICK_LINKS } from '../constants';
 import { getRandomQuote, timeAgo } from '../helpers';
 import { useState, useEffect, useMemo } from 'react';
-import { getAllContents, getAllJobs, getAllPomodoros, getAllProblems, getAllQuickLinks, getAllTasks, getTodayPomodoros } from '../services/db';
+import { getAllPomodoros, getTodayPomodoros } from '../services/db/dbPomodoros';
+import { getAllQuickLinks } from '../services/db/dbQuickLinks';
+import { getAllJobs } from '../services/db/dbJobs';
+import { getAllProblems } from '../services/db/dbProblems';
+import { getAllTasks } from '../services/db/dbTasks';
+import { getAllContents } from '../services/db/dbContents';
 
 export default function Dashboard() {
   const navigate = useNavigate();

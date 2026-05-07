@@ -1,5 +1,5 @@
 import { useDBQuery } from '../hooks/useDBQuery';
-import { getContentsCronologically } from '../services/db';
+import { getContentsCronologically } from '../services/db/dbContents';
 import { Bookmark, Plus, Search, Star, Trash2, ExternalLink, Pencil } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';

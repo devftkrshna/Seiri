@@ -6,7 +6,7 @@ import { JOB_STATUSES } from '../constants';
 import { formatDate } from '../helpers';
 import Modal from '../components/Modal';
 import { useDBQuery } from '../hooks/useDBQuery';
-import { getAllJobs } from '../services/db';
+import { getAllJobs } from '../services/db/dbJobs';
 
 const defaultForm = { company: '', role: '', url: '', salary: '', location: '', notes: '', status: 'saved' };
 

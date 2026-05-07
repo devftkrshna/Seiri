@@ -1,11 +1,11 @@
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useDBQuery } from '../hooks/useDBQuery';
 import { Lightbulb, Plus, Trash2, Search, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import db from '../db';
 import { SNIPPET_CATEGORIES } from '../constants';
 import { timeAgo } from '../helpers';
 import Modal from '../components/Modal';
+import { createSnippet, deleteSnippet, getAllSnippetsByRecentlyCreated, updateSnippet } from '../services/db/dbSnippets';
 
 export default function SnippetBoard() {
   const [showModal, setShowModal] = useState(false);
@@ -14,7 +14,7 @@ export default function SnippetBoard() {
   const [editId, setEditId] = useState(null);
   const [form, setForm] = useState({ title: '', content: '', category: 'general' });
 
-  const snippets = useLiveQuery(() => db.snippets.orderBy('createdAt').reverse().toArray()) || [];
+  const {data: snippets, refetch: refetchSnippets} = useDBQuery(getAllSnippetsByRecentlyCreated);
 
   const filtered = snippets.filter(s => {
     if (catFilter !== 'all' && s.category !== catFilter) return false;
@@ -28,11 +28,14 @@ export default function SnippetBoard() {
   const handleSave = async () => {
     if (!form.title.trim()) return;
     if (editId) {
-      await db.snippets.update(editId, { title: form.title, content: form.content, category: form.category });
+      await updateSnippet(editId, { title: form.title, content: form.content, category: form.category });
       setEditId(null);
     } else {
-      await db.snippets.add({ ...form, createdAt: new Date().toISOString() });
+      await createSnippet({ ...form, createdAt: new Date().toISOString() });
     }
+
+    refetchSnippets();
+
     setForm({ title: '', content: '', category: 'general' });
     setShowModal(false);
   };
@@ -97,7 +100,7 @@ export default function SnippetBoard() {
                 <span className={`badge badge-${getCatColor(s.category)}`}>{getCatLabel(s.category)}</span>
                 <div className="flex gap-xs">
                   <button className="btn btn-ghost btn-icon" onClick={() => handleEdit(s)} title="Edit"><Pencil size={14} /></button>
-                  <button className="btn btn-ghost btn-icon" onClick={() => db.snippets.delete(s.id)}><Trash2 size={14} /></button>
+                  <button className="btn btn-ghost btn-icon" onClick={() => deleteSnippet(s.id).then(() => refetchSnippets())}><Trash2 size={14} /></button>
                 </div>
               </div>
               <div className="snippet-card-title">{s.title}</div>
@@ -112,7 +115,7 @@ export default function SnippetBoard() {
       <Modal isOpen={showModal} onClose={closeModal} title={editId ? 'Edit Snippet' : 'New Snippet'}
         footer={
           <div className="flex items-center justify-between w-full">
-            {editId && <button className="btn btn-danger btn-sm" onClick={() => { db.snippets.delete(editId); closeModal(); }}><Trash2 size={14} /> Delete</button>}
+            {editId && <button className="btn btn-danger btn-sm" onClick={() => { deleteSnippet(editId).then(() => refetchSnippets()); closeModal(); }}><Trash2 size={14} /> Delete</button>}
             <div className="flex gap-sm" style={{ marginLeft: 'auto' }}>
               <button className="btn btn-secondary" onClick={closeModal}>Cancel</button>
               <button className="btn btn-primary" onClick={handleSave}>{editId ? 'Update' : 'Save'}</button>

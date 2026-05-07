@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { User, Github, Code2, RefreshCw, ExternalLink, Trophy, Check, AlertCircle, Loader2, Key } from 'lucide-react';
-import db from '../db';
 import { fetchGitHubProfile, fetchGitHubContributions, fetchLeetCodeProfile, fetchLeetCodeContest, fetchAuthenticatedGitHubUser } from '../utils/api';
 import { getSetting, setSetting } from '../services/db/dbSettings';
 

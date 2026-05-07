@@ -8,7 +8,7 @@ import { QUOTES, DEFAULT_QUICK_LINKS } from '../constants';
 import { getRandomQuote, timeAgo } from '../helpers';
 import { useState, useEffect, useMemo } from 'react';
 import { getAllPomodoros, getTodayPomodoros } from '../services/db/dbPomodoros';
-import { createQuickLink, getAllQuickLinks, getQuickLinksCount } from '../services/db/dbQuickLinks';
+import { createQuickLink, getAllQuickLinks, getQuickLinksCount, updateQuickLink } from '../services/db/dbQuickLinks';
 import { getAllJobs } from '../services/db/dbJobs';
 import { getAllProblems } from '../services/db/dbProblems';
 import { getAllTasks } from '../services/db/dbTasks';
@@ -84,7 +84,7 @@ export default function Dashboard() {
   const handleSaveLink = async () => {
     if (!linkForm.name.trim() || !linkForm.url.trim()) return;
     if (editLinkId) {
-      await db.quickLinks.update(editLinkId, { name: linkForm.name, url: linkForm.url, icon: linkForm.icon });
+      await updateQuickLink(editLinkId, { name: linkForm.name, url: linkForm.url, icon: linkForm.icon });
 
       refetchQuickLinks();
 

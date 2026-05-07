@@ -16,3 +16,7 @@ export async function getQuickLinksCount() {
 export async function createQuickLink(quickLink) {
   await db.quickLinks.add(quickLink);
 }
+
+export async function updateQuickLink(id, updatedFields) {
+  await db.quickLinks.update(id, updatedFields);
+}

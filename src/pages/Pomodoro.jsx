@@ -4,10 +4,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay } from 'date-fns';
-import db from '../db';
 import { formatTimer } from '../helpers';
 import { useDBQuery } from '../hooks/useDBQuery';
-import { getPomodorosFromLastNDays } from '../services/db/dbPomodoros';
+import { createPomodoro, getPomodorosFromLastNDays } from '../services/db/dbPomodoros';
 
 export default function Pomodoro() {
   const [settings, setSettings] = useState(() => {
@@ -102,7 +101,7 @@ export default function Pomodoro() {
 
     if (mode.id === 'work' && elapsedSeconds > 0) {
       const elapsedMinutes = Math.max(1, Math.round(elapsedSeconds / 60));
-      await db.pomodoros.add({ 
+      await createPomodoro({ 
         duration: elapsedMinutes, 
         type: mode.id, 
         taskTitle: finalTaskTitle,

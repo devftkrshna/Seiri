@@ -23,3 +23,6 @@ export async function getPomodorosFromLastNDays(numberOfDays) {
   return pomodoros || [];
 }
 
+export async function createPomodoro(pomodoro) {
+  await db.pomodoros.add(pomodoro);
+}

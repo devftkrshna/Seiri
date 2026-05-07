@@ -6,3 +6,9 @@ export async function getAllProblems() {
 
   return problems || [];
 }
+
+export async function getProblemsOrderedByRecentlySolved() {
+  const problems = await db.problems.orderBy('solvedAt').reverse().toArray();
+
+  return problems || [];
+}

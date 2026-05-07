@@ -5,3 +5,11 @@ export async function getAllContestsOrderedByMoreRecent() {
 
   return contests || [];
 }
+
+export async function createContest(contest) {
+  await db.contests.add(contest);
+}
+
+export async function deleteContest(id) {
+  await db.contests.delete(id);
+}

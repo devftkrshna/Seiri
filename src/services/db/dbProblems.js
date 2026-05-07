@@ -12,3 +12,15 @@ export async function getProblemsOrderedByRecentlySolved() {
 
   return problems || [];
 }
+
+export async function createProblem(problem) {
+  await db.problems.add(problem);
+}
+
+export async function updateProblem(id, updatedFields) {
+  await db.problems.update(id, updatedFields);
+}
+
+export async function deleteProblem(id) {
+  await db.problems.delete(id);
+}

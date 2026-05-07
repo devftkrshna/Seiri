@@ -7,7 +7,7 @@ import db from '../db';
 import { QUOTES, DEFAULT_QUICK_LINKS } from '../constants';
 import { getRandomQuote, timeAgo } from '../helpers';
 import { useState, useEffect, useMemo } from 'react';
-import { getAllContents, getAllJobs, getAllProblems, getAllQuickLinks, getAllTasks } from '../services/db';
+import { getAllContents, getAllJobs, getAllPomodoros, getAllProblems, getAllQuickLinks, getAllTasks, getTodayPomodoros } from '../services/db';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -26,12 +26,9 @@ export default function Dashboard() {
   const {data: jobs} = useDBQuery(getAllJobs);
   const {data: contents} = useDBQuery(getAllContents);
   const {data: quickLinks, refetch: refetchQuickLinks} = useDBQuery(getAllQuickLinks);
+  const {data: pomodoros} = useDBQuery(getAllPomodoros);
+  const {data: todayPomodoros} = useDBQuery(getTodayPomodoros);
 
-  const pomodoros = useLiveQuery(() => db.pomodoros.toArray()) || [];
-  const todayPomodoros = useLiveQuery(() => {
-    const today = new Date(); today.setHours(0,0,0,0);
-    return db.pomodoros.where('completedAt').above(today.toISOString()).toArray();
-  }) || [];
 
   
   const todayPomodoroCount = todayPomodoros.length;

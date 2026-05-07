@@ -6,3 +6,15 @@ export async function getFormulasCronologically() {
 
   return formulas || [];
 }
+
+export async function updateFormula(id, updatedFields) {
+  await db.formulas.update(id, updatedFields);
+}
+
+export async function createFormula(formula) {
+  await db.formulas.add(formula);
+}
+
+export async function deleteFormula(id) {
+  await db.formulas.delete(id);
+}

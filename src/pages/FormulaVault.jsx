@@ -2,10 +2,9 @@ import { useDBQuery } from '../hooks/useDBQuery';
 import { BookOpen, Plus, Trash2, Copy, Search, Check, Pencil, Image, FileText } from 'lucide-react';
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import db from '../db';
 import { FORMULA_CATEGORIES } from '../constants';
 import Modal from '../components/Modal';
-import { getFormulasCronologically } from '../services/db/dbFormulas';
+import { createFormula, deleteFormula, getFormulasCronologically, updateFormula } from '../services/db/dbFormulas';
 
 export default function FormulaVault() {
   const [showModal, setShowModal] = useState(false);
@@ -31,13 +30,13 @@ export default function FormulaVault() {
     if (!form.title.trim()) return;
     const data = { title: form.title, content: form.content, category: form.category, attachments: form.attachments || [] };
     if (editId) {
-      await db.formulas.update(editId, data);
+      await updateFormula(editId, data);
 
       refetchFormulas();
 
       setEditId(null);
     } else {
-      await db.formulas.add({ ...data, createdAt: new Date().toISOString() });
+      await createFormula({ ...data, createdAt: new Date().toISOString() });
 
 
       refetchFormulas();
@@ -137,7 +136,7 @@ export default function FormulaVault() {
                   <button className="btn btn-ghost btn-icon" onClick={() => handleCopy(f.id, f.content)} title="Copy to clipboard">
                     {copiedId === f.id ? <Check size={14} style={{ color: 'var(--emerald)' }} /> : <Copy size={14} />}
                   </button>
-                  <button className="btn btn-ghost btn-icon" onClick={() => db.formulas.delete(f.id).then(() => refetchFormulas())}><Trash2 size={14} /></button>
+                  <button className="btn btn-ghost btn-icon" onClick={() => deleteFormula(f.id).then(() => refetchFormulas())}><Trash2 size={14} /></button>
                 </div>
               </div>
               <div className="formula-card-title">{f.title}</div>
@@ -191,7 +190,7 @@ export default function FormulaVault() {
       <Modal isOpen={showModal} onClose={closeModal} title={editId ? 'Edit Formula' : 'Add Formula / Concept'}
         footer={
           <div className="flex items-center justify-between w-full">
-            {editId && <button className="btn btn-danger btn-sm" onClick={() => { db.formulas.delete(editId).then(() => { refetchFormulas(); closeModal(); }); }}><Trash2 size={14} /> Delete</button>}
+            {editId && <button className="btn btn-danger btn-sm" onClick={() => { deleteFormula(editId).then(() => { refetchFormulas(); closeModal(); }); }}><Trash2 size={14} /> Delete</button>}
             <div className="flex gap-sm" style={{ marginLeft: 'auto' }}>
               <button className="btn btn-secondary" onClick={closeModal}>Cancel</button>
               <button className="btn btn-primary" onClick={handleSave}>{editId ? 'Update' : 'Save'}</button>

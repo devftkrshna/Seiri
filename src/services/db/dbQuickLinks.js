@@ -12,3 +12,7 @@ export async function getQuickLinksCount() {
 
   return count || 0;
 }
+
+export async function createQuickLink(quickLink) {
+  await db.quickLinks.add(quickLink);
+}

@@ -8,7 +8,7 @@ import { QUOTES, DEFAULT_QUICK_LINKS } from '../constants';
 import { getRandomQuote, timeAgo } from '../helpers';
 import { useState, useEffect, useMemo } from 'react';
 import { getAllPomodoros, getTodayPomodoros } from '../services/db/dbPomodoros';
-import { getAllQuickLinks, getQuickLinksCount } from '../services/db/dbQuickLinks';
+import { createQuickLink, getAllQuickLinks, getQuickLinksCount } from '../services/db/dbQuickLinks';
 import { getAllJobs } from '../services/db/dbJobs';
 import { getAllProblems } from '../services/db/dbProblems';
 import { getAllTasks } from '../services/db/dbTasks';
@@ -57,7 +57,7 @@ export default function Dashboard() {
 
       if (count === 0) {
         for (let i = 0; i < DEFAULT_QUICK_LINKS.length; i++) {
-          await db.quickLinks.add({ ...DEFAULT_QUICK_LINKS[i], order: i });
+          await createQuickLink({ ...DEFAULT_QUICK_LINKS[i], order: i });
         }
 
         refetchQuickLinks();
@@ -90,7 +90,7 @@ export default function Dashboard() {
 
       setEditLinkId(null);
     } else {
-      await db.quickLinks.add({ ...linkForm, order: quickLinks.length });
+      await createQuickLink({ ...linkForm, order: quickLinks.length });
 
       refetchQuickLinks();
     }
@@ -146,7 +146,7 @@ export default function Dashboard() {
 
   const handleAddLink = async () => {
     if (!linkForm.name.trim() || !linkForm.url.trim()) return;
-    await db.quickLinks.add({ ...linkForm, order: quickLinks.length });
+    await createQuickLink({ ...linkForm, order: quickLinks.length });
 
     refetchQuickLinks();
 

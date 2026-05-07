@@ -1,18 +1,19 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { GraduationCap, ChevronDown, ChevronRight, Check, RotateCcw, Plus, Minus, Trash2, Activity, PenTool } from 'lucide-react';
 import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts';
-import db, { seedGateTopics } from '../db';
+import { useDBQuery } from '../hooks/useDBQuery';
+import { createGateScore, deleteGateScore, getAllGateScoresByDate, getAllGateTopics, seedGateTopics, updateGateTopic } from '../services/db/dbGate';
 
 const GATE_DATE = new Date('2027-02-07');
 
 export default function GatePrep() {
   const [expandedSubject, setExpandedSubject] = useState(null);
-  const gateTopics = useLiveQuery(() => db.gateTopics.toArray()) || [];
-  const gateScores = useLiveQuery(() => db.gateScores.orderBy('date').toArray()) || [];
   const [showMockForm, setShowMockForm] = useState(false);
   const [mockForm, setMockForm] = useState({ testName: '', score: '', maxScore: '100', weakAreas: '', date: new Date().toISOString().split('T')[0] });
+
+  const { data: gateTopics, refetch: refetchGateTopics } = useDBQuery(getAllGateTopics);
+  const { data: gateScores, refetch: refetchGateScores } = useDBQuery(getAllGateScoresByDate);
 
   useEffect(() => { seedGateTopics(); }, []);
 
@@ -44,46 +45,59 @@ export default function GatePrep() {
   }, [gateTopics]);
 
   const toggleTopic = async (id, current) => {
-    await db.gateTopics.update(id, { completed: !current });
+    await updateGateTopic(id, { completed: !current });
+
+    refetchGateTopics();
   };
 
   const incrementRevision = async (id) => {
     const topic = gateTopics.find(t => t.id === id);
     if (topic) {
-      await db.gateTopics.update(id, { revisionCount: (topic.revisionCount || 0) + 1 });
+      await updateGateTopic(id, { revisionCount: (topic.revisionCount || 0) + 1 });
+
+      refetchGateTopics();
     }
   };
 
   const decrementRevision = async (id) => {
     const topic = gateTopics.find(t => t.id === id);
     if (topic && (topic.revisionCount || 0) > 0) {
-      await db.gateTopics.update(id, { revisionCount: (topic.revisionCount || 0) - 1 });
+      await updateGateTopic(id, { revisionCount: (topic.revisionCount || 0) - 1 });
+
+      refetchGateTopics();
     }
   };
 
   const incrementProblems = async (id) => {
     const topic = gateTopics.find(t => t.id === id);
     if (topic) {
-      await db.gateTopics.update(id, { problemsSolved: (topic.problemsSolved || 0) + 1 });
+      await updateGateTopic(id, { problemsSolved: (topic.problemsSolved || 0) + 1 });
+
+      refetchGateTopics();
     }
   };
 
   const decrementProblems = async (id) => {
     const topic = gateTopics.find(t => t.id === id);
     if (topic && (topic.problemsSolved || 0) > 0) {
-      await db.gateTopics.update(id, { problemsSolved: (topic.problemsSolved || 0) - 1 });
+      await updateGateTopic(id, { problemsSolved: (topic.problemsSolved || 0) - 1 });
+
+      refetchGateTopics();
     }
   };
 
   const handleAddMockTest = async () => {
     if (!mockForm.testName || !mockForm.score || !mockForm.maxScore) return;
-    await db.gateScores.add({
+    await createGateScore({
       testName: mockForm.testName,
       score: Number(mockForm.score),
       maxScore: Number(mockForm.maxScore),
       weakAreas: mockForm.weakAreas,
       date: mockForm.date
     });
+
+    refetchGateScores();
+
     setMockForm({ testName: '', score: '', maxScore: '100', weakAreas: '', date: new Date().toISOString().split('T')[0] });
     setShowMockForm(false);
   };
@@ -285,7 +299,7 @@ export default function GatePrep() {
                         ) : '-'}
                       </td>
                       <td style={{ padding: '12px 8px', textAlign: 'right' }}>
-                        <button className="btn btn-ghost btn-icon" onClick={() => db.gateScores.delete(score.id)} style={{ color: 'var(--rose)' }}>
+                        <button className="btn btn-ghost btn-icon" onClick={() => deleteGateScore(score.id).then(() => refetchGateScores())} style={{ color: 'var(--rose)' }}>
                           <Trash2 size={14} />
                         </button>
                       </td>

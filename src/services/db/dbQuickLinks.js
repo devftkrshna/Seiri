@@ -20,3 +20,7 @@ export async function createQuickLink(quickLink) {
 export async function updateQuickLink(id, updatedFields) {
   await db.quickLinks.update(id, updatedFields);
 }
+
+export async function deleteQuickLink(id) {
+  await db.quickLinks.delete(id);
+}

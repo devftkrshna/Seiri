@@ -1,14 +1,12 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { useDBQuery } from '../hooks/useDBQuery';
 import { LayoutDashboard, CheckCircle2, Timer, Code2, Briefcase, Bookmark, ListTodo, ExternalLink, Plus, ArrowRight, Trash2, Rocket, Github, Pencil, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import db from '../db';
 import { QUOTES, DEFAULT_QUICK_LINKS } from '../constants';
 import { getRandomQuote, timeAgo } from '../helpers';
 import { useState, useEffect, useMemo } from 'react';
 import { getAllPomodoros, getTodayPomodoros } from '../services/db/dbPomodoros';
-import { createQuickLink, getAllQuickLinks, getQuickLinksCount, updateQuickLink } from '../services/db/dbQuickLinks';
+import { createQuickLink, deleteQuickLink, getAllQuickLinks, getQuickLinksCount, updateQuickLink } from '../services/db/dbQuickLinks';
 import { getAllJobs } from '../services/db/dbJobs';
 import { getAllProblems } from '../services/db/dbProblems';
 import { getAllTasks } from '../services/db/dbTasks';
@@ -328,7 +326,7 @@ export default function Dashboard() {
                 <button className="quick-launch-delete" style={{ right: 22 }} onClick={e => { e.preventDefault(); e.stopPropagation(); startEditLink(link); }}>
                   <Pencil size={9} />
                 </button>
-                <button className="quick-launch-delete" onClick={e => { e.preventDefault(); e.stopPropagation(); db.quickLinks.delete(link.id).then(() => refetchQuickLinks()); }}>
+                <button className="quick-launch-delete" onClick={e => { e.preventDefault(); e.stopPropagation(); deleteQuickLink(link.id).then(() => refetchQuickLinks()); }}>
                   <Trash2 size={10} />
                 </button>
               </div>

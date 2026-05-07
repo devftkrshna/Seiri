@@ -7,6 +7,7 @@ import { LEETCODE_DIFFICULTIES, LEETCODE_TOPICS } from '../constants';
 import { formatDate } from '../helpers';
 import Modal from '../components/Modal';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { getSetting } from '../services/db/dbSettings';
 
 const defaultProblem = { number: '', title: '', difficulty: 'Easy', topics: [], status: 'solved', notes: '', timeTaken: '', revisionCount: 0 };
 const defaultContest = { name: '', rank: '', solved: '', ratingChange: '', date: '' };
@@ -29,7 +30,8 @@ export default function LeetCode() {
   const [lcSyncInfo, setLcSyncInfo] = useState(null);
   useEffect(() => {
     (async () => {
-      const lcData = await db.settings.get('leetcode_data');
+      const lcData = await getSetting('leetcode_data');
+
       if (lcData?.value) setLcSyncInfo(lcData.value);
     })();
   }, []);

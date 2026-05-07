@@ -13,6 +13,7 @@ import { getAllJobs } from '../services/db/dbJobs';
 import { getAllProblems } from '../services/db/dbProblems';
 import { getAllTasks } from '../services/db/dbTasks';
 import { getAllContents } from '../services/db/dbContents';
+import { getSetting } from '../services/db/dbSettings';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -41,9 +42,11 @@ export default function Dashboard() {
   // Load cached GitHub/LeetCode data
   useEffect(() => {
     (async () => {
-      const ghC = await db.settings.get('github_contributions');
-      const ghP = await db.settings.get('github_data');
-      const lc = await db.settings.get('leetcode_data');
+      const ghC = await getSetting('github_contributions');
+      const ghP = await getSetting('github_data');
+      const lc = await getSetting('leetcode_data');
+
+
       if (ghC?.value) setGhContribs(ghC.value);
       if (ghP?.value) setGhProfile(ghP.value);
       if (lc?.value) setLcData(lc.value);

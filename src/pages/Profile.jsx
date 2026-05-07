@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { User, Github, Code2, RefreshCw, ExternalLink, Trophy, Check, AlertCircle, Loader2, Key } from 'lucide-react';
 import db from '../db';
 import { fetchGitHubProfile, fetchGitHubContributions, fetchLeetCodeProfile, fetchLeetCodeContest, fetchAuthenticatedGitHubUser } from '../utils/api';
+import { getSetting } from '../services/db/dbSettings';
 
 export default function Profile() {
   const [githubUser, setGithubUser] = useState('');
@@ -22,15 +23,15 @@ export default function Profile() {
   // Load saved settings on mount
   useEffect(() => {
     (async () => {
-      const ghUser = await db.settings.get('github_username');
-      const lcUser = await db.settings.get('leetcode_username');
-      const ghData = await db.settings.get('github_data');
-      const ghContrib = await db.settings.get('github_contributions');
-      const lcData = await db.settings.get('leetcode_data');
-      const lcContest = await db.settings.get('leetcode_contest');
+      const ghUser = await getSetting('github_username');
+      const lcUser = await getSetting('leetcode_username');
+      const ghData = await getSetting('github_data');
+      const ghContrib = await getSetting('github_contributions');
+      const lcData = await getSetting('leetcode_data');
+      const lcContest = await getSetting('leetcode_contest');
       
-      const ghAuthMethod = await db.settings.get('github_auth_method');
-      const ghToken = await db.settings.get('github_token');
+      const ghAuthMethod = await getSetting('github_auth_method');
+      const ghToken = await getSetting('github_token');
       
       if (ghUser?.value) setGithubUser(ghUser.value);
       if (lcUser?.value) setLeetcodeUser(lcUser.value);

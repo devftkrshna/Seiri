@@ -1,11 +1,11 @@
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useDBQuery } from '../hooks/useDBQuery';
 import { ListTodo, Plus, Trash2, Check, Calendar, Pencil, X } from 'lucide-react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import db from '../db';
 import { TASK_CATEGORIES, TASK_PRIORITIES } from '../constants';
 import { formatDate, isDueToday, isDueThisWeek, isOverdue } from '../helpers';
 import Modal from '../components/Modal';
+import { createTask, deleteTask, getAllTasksByRecentlyCreated, updateTask } from '../services/db/dbTasks';
 
 export default function TodoList() {
   const [newTask, setNewTask] = useState('');
@@ -15,7 +15,7 @@ export default function TodoList() {
   const [editId, setEditId] = useState(null);
   const [form, setForm] = useState({ title: '', category: 'work', priority: 'p2', dueDate: '' });
 
-  const tasks = useLiveQuery(() => db.tasks.orderBy('createdAt').reverse().toArray()) || [];
+  const { data: tasks, refetch: refetchTasks } = useDBQuery(getAllTasksByRecentlyCreated);
 
   const filtered = tasks.filter(t => {
     if (filter === 'today') return isDueToday(t.dueDate) || (!t.dueDate && !t.completed);
@@ -30,18 +30,24 @@ export default function TodoList() {
 
   const handleQuickAdd = async () => {
     if (!newTask.trim()) return;
-    await db.tasks.add({ title: newTask.trim(), category: 'work', priority: 'p2', completed: false, createdAt: new Date().toISOString() });
+    await createTask({ title: newTask.trim(), category: 'work', priority: 'p2', completed: false, createdAt: new Date().toISOString() });
+
+    refetchTasks();
+
     setNewTask('');
   };
 
   const handleSave = async () => {
     if (!form.title.trim()) return;
     if (editId) {
-      await db.tasks.update(editId, { title: form.title, category: form.category, priority: form.priority, dueDate: form.dueDate || null });
+      await updateTask(editId, { title: form.title, category: form.category, priority: form.priority, dueDate: form.dueDate || null });
       setEditId(null);
     } else {
-      await db.tasks.add({ ...form, completed: false, createdAt: new Date().toISOString(), dueDate: form.dueDate || null });
+      await createTask({ ...form, completed: false, createdAt: new Date().toISOString(), dueDate: form.dueDate || null });
     }
+
+    refetchTasks();
+
     setForm({ title: '', category: 'work', priority: 'p2', dueDate: '' });
     setShowModal(false);
   };
@@ -53,10 +59,12 @@ export default function TodoList() {
   };
 
   const toggleComplete = async (task) => {
-    await db.tasks.update(task.id, { completed: !task.completed, completedAt: !task.completed ? new Date().toISOString() : null });
+    await updateTask(task.id, { completed: !task.completed, completedAt: !task.completed ? new Date().toISOString() : null });
+
+    refetchTasks();
   };
 
-  const deleteTask = async (id) => { await db.tasks.delete(id); };
+  const handleDeleteTask = async (id) => { await deleteTask(id); refetchTasks(); };
 
   const closeModal = () => { setShowModal(false); setEditId(null); setForm({ title: '', category: 'work', priority: 'p2', dueDate: '' }); };
 
@@ -135,7 +143,7 @@ export default function TodoList() {
                   </div>
                 </div>
                 <button className="btn btn-ghost btn-icon" onClick={() => handleEdit(task)} title="Edit"><Pencil size={14} /></button>
-                <button className="btn btn-ghost btn-icon" onClick={() => deleteTask(task.id)}><Trash2 size={16} /></button>
+                <button className="btn btn-ghost btn-icon" onClick={() => handleDeleteTask(task.id)}><Trash2 size={16} /></button>
               </motion.div>
             );
           })}
@@ -146,7 +154,7 @@ export default function TodoList() {
       <Modal isOpen={showModal} onClose={closeModal} title={editId ? 'Edit Task' : 'Add Task'}
         footer={
           <div className="flex items-center justify-between w-full">
-            {editId && <button className="btn btn-danger btn-sm" onClick={() => { deleteTask(editId); closeModal(); }}><Trash2 size={14} /> Delete</button>}
+            {editId && <button className="btn btn-danger btn-sm" onClick={() => { handleDeleteTask(editId); closeModal(); }}><Trash2 size={14} /> Delete</button>}
             <div className="flex gap-sm" style={{ marginLeft: 'auto' }}>
               <button className="btn btn-secondary" onClick={closeModal}>Cancel</button>
               <button className="btn btn-primary" onClick={handleSave}>{editId ? 'Update' : 'Add'}</button>

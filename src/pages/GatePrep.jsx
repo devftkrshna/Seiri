@@ -171,7 +171,9 @@ export default function GatePrep() {
                       <div key={topic.id} className="gate-topic-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-sm" style={{ flex: 1, minWidth: 0 }}>
-                            <button className={`todo-checkbox ${topic.completed ? 'checked' : ''}`}
+                            <button
+                              aria-label={`Complete topic ${topic.name}`} title={topic.completed ? 'Mark incomplete' : 'Mark complete'} aria-pressed={!!topic.completed}
+                              className={`todo-checkbox ${topic.completed ? 'checked' : ''}`}
                               style={{ width: 18, height: 18, borderRadius: 4, flexShrink: 0 }}
                               onClick={() => toggleTopic(topic.id, topic.completed)}>
                               {topic.completed && <Check size={10} color="white" />}
@@ -186,14 +188,22 @@ export default function GatePrep() {
                           <div className="flex items-center gap-xs" style={{ color: 'var(--cyan)' }}>
                             <RotateCcw size={11} />
                             <span className="text-mono" style={{ fontWeight: 600 }}>Rev: {topic.revisionCount || 0}</span>
-                            <button className="btn btn-ghost btn-icon" onClick={() => decrementRevision(topic.id)} style={{ padding: 1, width: 18, height: 18 }} title="Decrease"><Minus size={10} /></button>
-                            <button className="btn btn-ghost btn-icon" onClick={() => incrementRevision(topic.id)} style={{ padding: 1, width: 18, height: 18 }} title="Increase"><Plus size={10} /></button>
+                            <button
+                              aria-label={`Decrease revisions for ${topic.name}`} title="Decrease revisions"
+                              className="btn btn-ghost btn-icon" onClick={() => decrementRevision(topic.id)} style={{ padding: 1, width: 18, height: 18 }}><Minus size={10} /></button>
+                            <button
+                              aria-label={`Increase revisions for ${topic.name}`} title="Increase revisions"
+                              className="btn btn-ghost btn-icon" onClick={() => incrementRevision(topic.id)} style={{ padding: 1, width: 18, height: 18 }}><Plus size={10} /></button>
                           </div>
                           {/* Problems */}
                           <div className="flex items-center gap-xs" style={{ color: 'var(--amber)' }}>
                             <span className="text-mono" style={{ fontWeight: 600 }}>☑ Problems: {topic.problemsSolved || 0}</span>
-                            <button className="btn btn-ghost btn-icon" onClick={() => decrementProblems(topic.id)} style={{ padding: 1, width: 18, height: 18 }} title="Decrease"><Minus size={10} /></button>
-                            <button className="btn btn-ghost btn-icon" onClick={() => incrementProblems(topic.id)} style={{ padding: 1, width: 18, height: 18 }} title="Increase"><Plus size={10} /></button>
+                            <button
+                              aria-label={`Decrease problems solved for ${topic.name}`} title="Decrease problems solved"
+                              className="btn btn-ghost btn-icon" onClick={() => decrementProblems(topic.id)} style={{ padding: 1, width: 18, height: 18 }}><Minus size={10} /></button>
+                            <button
+                              aria-label={`Increase problems solved for ${topic.name}`} title="Increase problems solved"
+                              className="btn btn-ghost btn-icon" onClick={() => incrementProblems(topic.id)} style={{ padding: 1, width: 18, height: 18 }}><Plus size={10} /></button>
                           </div>
                         </div>
                       </div>
@@ -285,7 +295,9 @@ export default function GatePrep() {
                         ) : '-'}
                       </td>
                       <td style={{ padding: '12px 8px', textAlign: 'right' }}>
-                        <button className="btn btn-ghost btn-icon" onClick={() => db.gateScores.delete(score.id)} style={{ color: 'var(--rose)' }}>
+                        <button
+                          aria-label={`Delete mock test ${score.testName}`} title="Delete mock test"
+                          className="btn btn-ghost btn-icon" onClick={() => db.gateScores.delete(score.id)} style={{ color: 'var(--rose)' }}>
                           <Trash2 size={14} />
                         </button>
                       </td>

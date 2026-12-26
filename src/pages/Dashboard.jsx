@@ -308,10 +308,14 @@ export default function Dashboard() {
               <span className="quick-launch-icon">{link.icon}</span>
               <span className="quick-launch-name">{link.name}</span>
               <div style={{ position: 'absolute', top: 4, right: 4, display: 'flex', gap: 2 }}>
-                <button className="quick-launch-delete" style={{ right: 22 }} onClick={e => { e.preventDefault(); e.stopPropagation(); startEditLink(link); }}>
+                <button
+                  aria-label={`Edit link ${link.name}`} title="Edit link"
+                  className="quick-launch-delete" style={{ right: 22 }} onClick={e => { e.preventDefault(); e.stopPropagation(); startEditLink(link); }}>
                   <Pencil size={9} />
                 </button>
-                <button className="quick-launch-delete" onClick={e => { e.preventDefault(); e.stopPropagation(); db.quickLinks.delete(link.id); }}>
+                <button
+                  aria-label={`Delete link ${link.name}`} title="Delete link"
+                  className="quick-launch-delete" onClick={e => { e.preventDefault(); e.stopPropagation(); db.quickLinks.delete(link.id); }}>
                   <Trash2 size={10} />
                 </button>
               </div>

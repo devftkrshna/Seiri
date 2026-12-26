@@ -126,11 +126,17 @@ export default function FormulaVault() {
               <div className="formula-card-header">
                 <span className={`badge badge-${f.category === 'DSA' ? 'emerald' : f.category === 'Mathematics' ? 'cyan' : 'violet'}`}>{f.category}</span>
                 <div className="flex gap-xs">
-                  <button className="btn btn-ghost btn-icon" onClick={() => handleEdit(f)} title="Edit"><Pencil size={14} /></button>
-                  <button className="btn btn-ghost btn-icon" onClick={() => handleCopy(f.id, f.content)} title="Copy to clipboard">
+                  <button
+                    aria-label={`Edit formula ${f.title}`} title="Edit formula"
+                    className="btn btn-ghost btn-icon" onClick={() => handleEdit(f)}><Pencil size={14} /></button>
+                  <button
+                    aria-label={`Copy formula to clipboard ${f.title}`} title="Copy formula to clipboard"
+                    className="btn btn-ghost btn-icon" onClick={() => handleCopy(f.id, f.content)}>
                     {copiedId === f.id ? <Check size={14} style={{ color: 'var(--emerald)' }} /> : <Copy size={14} />}
                   </button>
-                  <button className="btn btn-ghost btn-icon" onClick={() => db.formulas.delete(f.id)}><Trash2 size={14} /></button>
+                  <button
+                    aria-label={`Delete formula ${f.title}`} title="Delete formula"
+                    className="btn btn-ghost btn-icon" onClick={() => db.formulas.delete(f.id)}><Trash2 size={14} /></button>
                 </div>
               </div>
               <div className="formula-card-title">{f.title}</div>

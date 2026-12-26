@@ -127,11 +127,17 @@ export default function ContentCurator() {
                 <div className="content-card-header">
                   <span className={`badge badge-${typeInfo.color}`}>{typeInfo.label}</span>
                   <div className="flex gap-xs">
-                    <button className="btn btn-ghost btn-icon" onClick={() => handleEdit(c)} title="Edit"><Pencil size={14} /></button>
-                    <button className="btn btn-ghost btn-icon" onClick={() => toggleFav(c.id, c.isFavorite)} style={{ color: c.isFavorite ? 'var(--amber)' : undefined }}>
+                    <button
+                      aria-label={`Edit content ${c.title}`} title="Edit content"
+                      className="btn btn-ghost btn-icon" onClick={() => handleEdit(c)}><Pencil size={14} /></button>
+                    <button
+                      aria-label={`Favorite ${c.title}`} title={c.isFavorite ? 'Remove from favorites' : 'Add to favorites'} aria-pressed={!!c.isFavorite}
+                      className="btn btn-ghost btn-icon" onClick={() => toggleFav(c.id, c.isFavorite)} style={{ color: c.isFavorite ? 'var(--amber)' : undefined }}>
                       <Star size={16} fill={c.isFavorite ? 'var(--amber)' : 'none'} />
                     </button>
-                    <button className="btn btn-ghost btn-icon" onClick={() => handleDelete(c.id)}><Trash2 size={16} /></button>
+                    <button
+                      aria-label={`Delete content ${c.title}`} title="Delete content"
+                      className="btn btn-ghost btn-icon" onClick={() => handleDelete(c.id)}><Trash2 size={16} /></button>
                   </div>
                 </div>
                 <div className="content-card-title">{c.title}</div>

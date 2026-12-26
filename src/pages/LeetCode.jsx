@@ -176,7 +176,9 @@ export default function LeetCode() {
                       <td>
                         <div className="flex items-center gap-xs">
                           <span className="text-mono" style={{ fontWeight: 600, color: (p.revisionCount || 0) > 0 ? 'var(--cyan)' : 'var(--text-dim)' }}>{p.revisionCount || 0}</span>
-                          <button className="btn btn-ghost btn-icon" onClick={() => handleRevise(p)} title="Mark revision" style={{ padding: 2 }}>
+                          <button
+                            aria-label={`Mark revision for ${p.title}`} title="Mark revision"
+                            className="btn btn-ghost btn-icon" onClick={() => handleRevise(p)} style={{ padding: 2 }}>
                             <RotateCcw size={13} style={{ color: 'var(--cyan)' }} />
                           </button>
                         </div>
@@ -184,8 +186,12 @@ export default function LeetCode() {
                       <td style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>{formatDate(p.solvedAt)}</td>
                       <td>
                         <div className="flex gap-xs">
-                          <button className="btn btn-ghost btn-icon" onClick={() => handleEditProblem(p)} title="Edit"><Pencil size={13} /></button>
-                          <button className="btn btn-ghost btn-icon" onClick={() => db.problems.delete(p.id)}><Trash2 size={14} /></button>
+                          <button
+                            aria-label={`Edit problem ${p.title}`} title="Edit problem"
+                            className="btn btn-ghost btn-icon" onClick={() => handleEditProblem(p)}><Pencil size={13} /></button>
+                          <button
+                            aria-label={`Delete problem ${p.title}`} title="Delete problem"
+                            className="btn btn-ghost btn-icon" onClick={() => db.problems.delete(p.id)}><Trash2 size={14} /></button>
                         </div>
                       </td>
                     </tr>
@@ -216,7 +222,9 @@ export default function LeetCode() {
                     <td className="text-mono">{c.solved}</td>
                     <td style={{ color: c.ratingChange >= 0 ? 'var(--emerald)' : 'var(--rose)', fontWeight: 600 }}>{c.ratingChange >= 0 ? '+' : ''}{c.ratingChange}</td>
                     <td style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>{formatDate(c.date)}</td>
-                    <td><button className="btn btn-ghost btn-icon" onClick={() => db.contests.delete(c.id)}><Trash2 size={14} /></button></td>
+                    <td><button
+                      aria-label={`Delete contest ${c.name}`} title="Delete contest"
+                      className="btn btn-ghost btn-icon" onClick={() => db.contests.delete(c.id)}><Trash2 size={14} /></button></td>
                   </tr>
                 ))}</tbody>
               </table>

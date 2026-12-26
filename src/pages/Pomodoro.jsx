@@ -173,7 +173,9 @@ export default function Pomodoro() {
           <h1 className="page-title"><Timer size={28} /> Pomodoro Timer</h1>
           <p className="page-subtitle">Stay focused. You've completed {todayPoms.length} sessions ({todayMinutes} min) today.</p>
         </div>
-        <button className="icon-btn" onClick={() => setShowSettings(!showSettings)} style={{ padding: 8 }}>
+        <button
+          aria-label={showSettings ? 'Hide timer settings' : 'Show timer settings'} title={showSettings ? 'Hide timer settings' : 'Show timer settings'} aria-expanded={showSettings}
+          className="icon-btn" onClick={() => setShowSettings(!showSettings)} style={{ padding: 8 }}>
           <Settings size={22} color="var(--text-secondary)" />
         </button>
       </div>
@@ -287,16 +289,24 @@ export default function Pomodoro() {
 
         {/* Controls */}
         <div className="timer-controls">
-          <button className="timer-btn-secondary" onClick={handleReset} title="Reset"><RotateCcw size={20} /></button>
+          <button
+            aria-label="Reset timer" title="Reset timer"
+            className="timer-btn-secondary" onClick={handleReset}><RotateCcw size={20} /></button>
           {isRunning && (
-            <button className="timer-btn-secondary" style={{ background: 'var(--surface-3)', border: 'none' }} onClick={handleStop} title="Stop & Log">
+            <button
+              aria-label="Stop and log session" title="Stop and log session"
+              className="timer-btn-secondary" style={{ background: 'var(--surface-3)', border: 'none' }} onClick={handleStop}>
               <Square size={20} fill="#f43f5e" color="#f43f5e" />
             </button>
           )}
-          <button className="timer-btn-primary" onClick={() => setIsRunning(!isRunning)}>
+          <button
+            aria-label={isRunning ? 'Pause timer' : 'Start timer'} title={isRunning ? 'Pause timer' : 'Start timer'}
+            className="timer-btn-primary" onClick={() => setIsRunning(!isRunning)}>
             {isRunning ? <Pause size={28} fill="white" /> : <Play size={28} fill="white" />}
           </button>
-          <button className="timer-btn-secondary" onClick={handleSkip} title="Skip"><SkipForward size={20} /></button>
+          <button
+            aria-label="Skip interval" title="Skip interval"
+            className="timer-btn-secondary" onClick={handleSkip}><SkipForward size={20} /></button>
         </div>
 
         {/* Session Dots */}

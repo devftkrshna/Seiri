@@ -211,7 +211,9 @@ export default function Profile() {
                 <input className="input" placeholder="GitHub username (e.g. torvalds)" value={githubUser}
                   onChange={e => setGithubUser(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && handleGithubConnect()} />
-                <button className="btn btn-primary" onClick={handleGithubConnect} disabled={loading.github} style={{ minWidth: 100 }}>
+                <button
+                  aria-label={loading.github ? 'Syncing GitHub' : undefined} title={loading.github ? 'Syncing GitHub' : undefined}
+                  className="btn btn-primary" onClick={handleGithubConnect} disabled={loading.github} style={{ minWidth: 100 }}>
                   {loading.github ? <Loader2 size={16} className="spin" /> : saved.github ? <><Check size={16} /> Saved</> : <><RefreshCw size={16} /> Sync</>}
                 </button>
               </div>
@@ -224,7 +226,9 @@ export default function Profile() {
                   <input className="input" type="password" placeholder="ghp_xxxxxxxxxxxx" value={githubToken}
                     onChange={e => setGithubToken(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && handleGithubConnect()} />
-                  <button className="btn btn-primary" onClick={handleGithubConnect} disabled={loading.github} style={{ minWidth: 100 }}>
+                  <button
+                    aria-label={loading.github ? 'Syncing GitHub' : undefined} title={loading.github ? 'Syncing GitHub' : undefined}
+                    className="btn btn-primary" onClick={handleGithubConnect} disabled={loading.github} style={{ minWidth: 100 }}>
                     {loading.github ? <Loader2 size={16} className="spin" /> : saved.github ? <><Check size={16} /> Saved</> : <><RefreshCw size={16} /> Sync</>}
                   </button>
                 </div>
@@ -278,7 +282,9 @@ export default function Profile() {
               <input className="input" placeholder="LeetCode username" value={leetcodeUser}
                 onChange={e => setLeetcodeUser(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleLeetcodeConnect()} />
-              <button className="btn btn-primary" onClick={handleLeetcodeConnect} disabled={loading.leetcode} style={{ minWidth: 100 }}>
+              <button
+                aria-label={loading.leetcode ? 'Syncing LeetCode' : undefined} title={loading.leetcode ? 'Syncing LeetCode' : undefined}
+                className="btn btn-primary" onClick={handleLeetcodeConnect} disabled={loading.leetcode} style={{ minWidth: 100 }}>
                 {loading.leetcode ? <Loader2 size={16} className="spin" /> : saved.leetcode ? <><Check size={16} /> Saved</> : <><RefreshCw size={16} /> Sync</>}
               </button>
             </div>

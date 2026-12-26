@@ -83,7 +83,9 @@ export default function TodoList() {
         <input className="input" placeholder="Quick add a task... press Enter" value={newTask}
           onChange={e => setNewTask(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleQuickAdd()} />
-        <button className="btn btn-primary" onClick={handleQuickAdd}><Plus size={18} /></button>
+        <button
+          aria-label="Add task" title="Add task"
+          className="btn btn-primary" onClick={handleQuickAdd}><Plus size={18} /></button>
       </div>
 
       {/* Filters */}
@@ -117,7 +119,9 @@ export default function TodoList() {
             const cat = getCatInfo(task.category);
             return (
               <motion.div key={task.id} className={`todo-item ${task.completed ? 'completed' : ''}`} layout>
-                <button className={`todo-checkbox ${task.completed ? 'checked' : ''}`} onClick={() => toggleComplete(task)}>
+                <button
+                  aria-label={`Complete task ${task.title}`} title={task.completed ? 'Mark incomplete' : 'Mark complete'} aria-pressed={!!task.completed}
+                  className={`todo-checkbox ${task.completed ? 'checked' : ''}`} onClick={() => toggleComplete(task)}>
                   {task.completed && <Check size={14} color="white" />}
                 </button>
                 <div className="todo-content" onClick={() => handleEdit(task)} style={{ cursor: 'pointer' }}>
@@ -134,8 +138,12 @@ export default function TodoList() {
                     )}
                   </div>
                 </div>
-                <button className="btn btn-ghost btn-icon" onClick={() => handleEdit(task)} title="Edit"><Pencil size={14} /></button>
-                <button className="btn btn-ghost btn-icon" onClick={() => deleteTask(task.id)}><Trash2 size={16} /></button>
+                <button
+                  aria-label={`Edit task ${task.title}`} title="Edit task"
+                  className="btn btn-ghost btn-icon" onClick={() => handleEdit(task)}><Pencil size={14} /></button>
+                <button
+                  aria-label={`Delete task ${task.title}`} title="Delete task"
+                  className="btn btn-ghost btn-icon" onClick={() => deleteTask(task.id)}><Trash2 size={16} /></button>
               </motion.div>
             );
           })}

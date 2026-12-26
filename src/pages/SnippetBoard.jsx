@@ -96,8 +96,12 @@ export default function SnippetBoard() {
               <div className="snippet-card-header">
                 <span className={`badge badge-${getCatColor(s.category)}`}>{getCatLabel(s.category)}</span>
                 <div className="flex gap-xs">
-                  <button className="btn btn-ghost btn-icon" onClick={() => handleEdit(s)} title="Edit"><Pencil size={14} /></button>
-                  <button className="btn btn-ghost btn-icon" onClick={() => db.snippets.delete(s.id)}><Trash2 size={14} /></button>
+                  <button
+                    aria-label={`Edit snippet ${s.title}`} title="Edit snippet"
+                    className="btn btn-ghost btn-icon" onClick={() => handleEdit(s)}><Pencil size={14} /></button>
+                  <button
+                    aria-label={`Delete snippet ${s.title}`} title="Delete snippet"
+                    className="btn btn-ghost btn-icon" onClick={() => db.snippets.delete(s.id)}><Trash2 size={14} /></button>
                 </div>
               </div>
               <div className="snippet-card-title">{s.title}</div>

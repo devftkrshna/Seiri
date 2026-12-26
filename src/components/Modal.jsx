@@ -39,7 +39,9 @@ export default function Modal({ isOpen, onClose, title, children, footer }) {
           >
             <div className="modal-header">
               <h3 className="modal-title">{title}</h3>
-              <button className="modal-close" onClick={onClose}><X size={18} /></button>
+              <button
+                aria-label="Close dialog" title="Close dialog"
+                className="modal-close" onClick={onClose}><X size={18} /></button>
             </div>
             <div className="modal-body">{children}</div>
             {footer && <div className="modal-footer">{footer}</div>}

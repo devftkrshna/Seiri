@@ -173,7 +173,9 @@ export default function HabitTracker() {
               const isEditing = editingId === habit.id;
               return (
                 <motion.div key={habit.id} className={`habit-item ${isCompleted ? 'completed' : ''}`} layout>
-                  <button className={`todo-checkbox ${isCompleted ? 'checked' : ''}`} onClick={() => toggleHabit(habit.id)}>
+                  <button
+                    aria-label={`Complete habit ${habit.name}`} title={isCompleted ? 'Mark incomplete' : 'Mark complete'} aria-pressed={!!isCompleted}
+                    className={`todo-checkbox ${isCompleted ? 'checked' : ''}`} onClick={() => toggleHabit(habit.id)}>
                     {isCompleted && <Check size={14} color="white" />}
                   </button>
                   {isEditing ? (
@@ -183,8 +185,12 @@ export default function HabitTracker() {
                       <input className="input" style={{ flex: 1, padding: '6px 10px' }}
                         value={newHabit.name} onChange={e => setNewHabit({ ...newHabit, name: e.target.value })}
                         onKeyDown={e => e.key === 'Enter' && saveEdit()} autoFocus />
-                      <button className="btn btn-primary btn-sm" onClick={saveEdit}><Check size={14} /></button>
-                      <button className="btn btn-ghost btn-sm" onClick={cancelEdit}><X size={14} /></button>
+                      <button
+                        aria-label="Save habit changes" title="Save habit changes"
+                        className="btn btn-primary btn-sm" onClick={saveEdit}><Check size={14} /></button>
+                      <button
+                        aria-label="Cancel habit changes" title="Cancel habit changes"
+                        className="btn btn-ghost btn-sm" onClick={cancelEdit}><X size={14} /></button>
                     </div>
                   ) : (
                     <>
@@ -195,8 +201,12 @@ export default function HabitTracker() {
                           <div className="habit-streak"><Flame size={12} style={{ color: 'var(--amber)' }} /> {streak} day streak</div>
                         )}
                       </div>
-                      <button className="btn btn-ghost btn-icon" onClick={() => startEdit(habit)} title="Edit"><Pencil size={14} /></button>
-                      <button className="btn btn-ghost btn-icon" onClick={() => deleteHabit(habit.id)}><Trash2 size={14} /></button>
+                      <button
+                        aria-label={`Edit habit ${habit.name}`} title="Edit habit"
+                        className="btn btn-ghost btn-icon" onClick={() => startEdit(habit)}><Pencil size={14} /></button>
+                      <button
+                        aria-label={`Delete habit ${habit.name}`} title="Delete habit"
+                        className="btn btn-ghost btn-icon" onClick={() => deleteHabit(habit.id)}><Trash2 size={14} /></button>
                     </>
                   )}
                 </motion.div>
